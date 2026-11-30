@@ -18,16 +18,16 @@
 
 /* Glassmorphism & Grid */
 .glass-card {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 .dark .glass-card {
-  background: rgba(10, 37, 64, 0.75);
+  background: rgba(10, 37, 64, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.2);
 }
 .tech-grid-pattern {
   background-size: 32px 32px;
@@ -66,15 +66,15 @@
   gap: 1.35rem;
   padding: 0.75rem 0.5rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(203, 213, 225, 0.85);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(186, 230, 253, 0.85);
+  box-shadow: 0 10px 30px rgba(10, 37, 64, 0.1);
 }
 .dark .side-nav__track {
-  background: rgba(10, 37, 64, 0.82);
-  border-color: rgba(56, 189, 248, 0.22);
+  background: rgba(10, 37, 64, 0.84);
+  border-color: rgba(56, 189, 248, 0.24);
   box-shadow: 0 10px 30px rgba(2, 10, 20, 0.45);
 }
 .side-nav__line {
@@ -84,7 +84,7 @@
   left: 50%;
   width: 2px;
   transform: translateX(-50%);
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(56, 189, 248, 0.3);
   z-index: 0;
 }
 .dark .side-nav__line {
@@ -105,9 +105,9 @@
   width: 11px;
   height: 11px;
   border-radius: 9999px;
-  background: #cbd5e1;
+  background: #bae6fd;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1px 4px rgba(10, 37, 64, 0.18);
   transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1),
               height 240ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 240ms ease,
@@ -115,7 +115,7 @@
               transform 240ms ease;
 }
 .dark .side-nav__pill {
-  background: #334155;
+  background: #1e3a5f;
   border-color: #0A2540;
 }
 .side-nav__item:hover .side-nav__pill,
@@ -123,11 +123,10 @@
   transform: scale(1.2);
   background: #38BDF8;
 }
-/* Active section pill looks distinctly different */
 .side-nav__item.is-active .side-nav__pill {
   width: 12px;
   height: 28px;
-  background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
   border-color: #ffffff;
   box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.22), 0 4px 12px rgba(2, 132, 199, 0.35);
 }
@@ -135,27 +134,26 @@
   border-color: #06182A;
   box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 4px 14px rgba(56, 189, 248, 0.4);
 }
-/* Hover title tooltip */
 .side-nav__label {
   position: absolute;
   right: calc(100% + 0.75rem);
   white-space: nowrap;
   padding: 0.35rem 0.75rem;
   border-radius: 9999px;
-  background: #0f172a;
+  background: #0A2540;
   color: #f8fafc;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 6px 18px rgba(10, 37, 64, 0.22);
   opacity: 0;
   pointer-events: none;
   transform: translateX(8px);
   transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .dark .side-nav__label {
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f0f9ff;
+  color: #0A2540;
 }
 .side-nav__item:hover .side-nav__label,
 .side-nav__item:focus-visible .side-nav__label {
@@ -169,11 +167,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(203, 213, 225, 0.85);
-  color: #334155;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(186, 230, 253, 0.85);
+  color: #0369A1;
+  box-shadow: 0 6px 18px rgba(10, 37, 64, 0.08);
   transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
 }
 .side-nav__theme:hover {
@@ -195,63 +193,6 @@
   }
 }
 
-/* =========================================================
-   HERO ENTRANCE ANIMATIONS (2.png: kiri-kanan)
-   ========================================================= */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-enter-left {
-    animation: heroSlideFromLeft 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .hero-enter-right {
-    animation: heroSlideFromRight 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-  }
-  @keyframes heroSlideFromLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-56px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-  @keyframes heroSlideFromRight {
-    from {
-      opacity: 0;
-      transform: translateX(56px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  /* =========================================================
-     BOTTOM-TO-TOP DEPTH REVEAL (3.png - 7.png)
-     ========================================================= */
-  .depth-layer {
-    opacity: 0;
-    transform: translate3d(0, 52px, 0) scale(0.97);
-    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-                transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform, opacity;
-  }
-  .depth-layer[data-depth-speed="2"] {
-    transform: translate3d(0, 74px, 0) scale(0.955);
-    transition-duration: 840ms;
-    transition-delay: 90ms;
-  }
-  .depth-layer[data-depth-speed="3"] {
-    transform: translate3d(0, 92px, 0) scale(0.94);
-    transition-duration: 920ms;
-    transition-delay: 170ms;
-  }
-  .depth-section.is-visible .depth-layer {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
@@ -264,14 +205,14 @@
 }
 
 /* =========================================================
-   DARK GRADIENT BOARD & ORG CHART (1.png & 4.png)
+   COHESIVE OCEAN NAVY BOARD & ORG CHART (Struktur & Jadwal)
    ========================================================= */
 .reference-board {
   color: #f8fafc;
-  background: linear-gradient(112deg, #1b1b1b 12%, #321632 68%, #50174b 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, #06182A 0%, #0A2540 54%, #0C4A6E 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   border-radius: 1.25rem;
-  box-shadow: 0 20px 50px rgba(20, 8, 24, 0.18);
+  box-shadow: 0 20px 50px rgba(6, 24, 42, 0.22);
 }
 
 .org-chart {
@@ -295,7 +236,7 @@
   width: 1px;
   height: 28px;
   flex: 0 0 28px;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(125, 211, 252, 0.45);
 }
 
 .org-chart__tier {
@@ -314,7 +255,7 @@
   right: 12%;
   left: 12%;
   height: 1px;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(125, 211, 252, 0.45);
   content: '';
 }
 
@@ -334,7 +275,7 @@
   left: 50%;
   width: 1px;
   height: 13px;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(125, 211, 252, 0.45);
   content: '';
 }
 
@@ -345,7 +286,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #fff;
+  background: #38BDF8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
   content: '';
 }
 
@@ -356,7 +298,7 @@
 
 .org-chart__role {
   max-width: 100%;
-  color: rgba(255, 255, 255, 0.94);
+  color: #bae6fd;
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.35;
@@ -371,15 +313,15 @@
   padding: 0.35rem 0.95rem;
   border: 0;
   border-radius: 9999px;
-  background: #fff;
-  color: #1b1b1b;
+  background: #ffffff;
+  color: #0A2540;
   font-family: inherit;
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(6, 24, 42, 0.25);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 200ms ease,
               box-shadow 200ms ease;
@@ -387,8 +329,8 @@
 .org-chart__name:hover,
 .org-chart__name:focus-visible {
   transform: translateY(-2px) scale(1.04);
-  background: #e0f2fe;
-  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+  background: #E0F2FE;
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4);
   outline: none;
 }
 .org-chart__name:active {
@@ -396,7 +338,7 @@
 }
 
 /* =========================================================
-   SCHEDULE GRID CARDS (1.png & 5.png)
+   SCHEDULE GRID CARDS (3-Column Ocean Navy Cards)
    ========================================================= */
 .schedule-grid-card {
   display: flex;
@@ -412,8 +354,8 @@
 .schedule-grid-card:hover,
 .schedule-grid-card:focus-visible {
   transform: translateY(-5px);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 24px 55px rgba(20, 8, 24, 0.28);
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 24px 55px rgba(6, 24, 42, 0.34);
   outline: none;
 }
 
@@ -427,13 +369,13 @@
 }
 
 .schedule-day-card__title {
-  color: #fff;
+  color: #ffffff;
   font-size: 1.05rem;
   font-weight: 700;
 }
 
 .schedule-day-card__hours {
-  color: rgba(255, 255, 255, 0.65);
+  color: #7DD3FC;
   font-family: 'Fira Code', monospace;
   font-size: 0.65rem;
 }
@@ -451,7 +393,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 0.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: 1px solid rgba(125, 211, 252, 0.22);
 }
 
 .schedule-row__info {
@@ -462,14 +404,14 @@
 }
 
 .schedule-row__name {
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(248, 250, 252, 0.96);
   font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .schedule-row__detail {
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(186, 230, 253, 0.68);
   font-size: 0.62rem;
   line-height: 1.35;
   overflow: hidden;
@@ -478,18 +420,18 @@
 }
 
 .schedule-row__time {
-  color: rgba(255, 255, 255, 0.84);
+  color: #bae6fd;
   font-family: 'Fira Code', monospace;
   font-size: 0.62rem;
   white-space: nowrap;
 }
 
 .schedule-row--activity .schedule-row__name {
-  color: #fff;
+  color: #7DD3FC;
 }
 
 /* =========================================================
-   BOTTOM-TO-TOP DEPTH OVERLAYS (4.png & 5.png)
+   GSAP DEPTH OVERLAYS (4.png & 5.png)
    ========================================================= */
 .depth-overlay {
   position: fixed;
@@ -513,13 +455,6 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
-  transition: opacity 380ms ease;
-}
-.depth-overlay.is-open .depth-overlay__backdrop {
-  opacity: 1;
-}
-.depth-overlay.is-closing .depth-overlay__backdrop {
-  opacity: 0;
 }
 
 .depth-overlay__panel {
@@ -531,31 +466,20 @@
   padding: 1.75rem;
   border-radius: 1.5rem;
   background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1px solid rgba(186, 230, 253, 0.9);
   box-shadow: 0 28px 70px rgba(6, 24, 42, 0.32);
   opacity: 0;
-  transform: translate3d(0, 72px, 0) scale(0.94);
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .dark .depth-overlay__panel {
   background: #0A2540;
-  border-color: rgba(56, 189, 248, 0.25);
-}
-.depth-overlay.is-open .depth-overlay__panel {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-.depth-overlay.is-closing .depth-overlay__panel {
-  opacity: 0;
-  transform: translate3d(0, -48px, 0) scale(0.95);
+  border-color: rgba(56, 189, 248, 0.28);
 }
 
-/* Members Overlay ("Anggota") — dark backdrop rising from bottom */
+/* Members Overlay ("Anggota") — cohesive deep ocean backdrop */
 .depth-overlay__panel--members {
   width: min(100%, 48rem);
-  background: linear-gradient(135deg, #16161d 0%, #2d142d 60%, #461442 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, #06182A 0%, #0A2540 55%, #0C4A6E 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
   color: #f8fafc;
 }
 
@@ -567,8 +491,8 @@
   height: 2.5rem;
   border-radius: 9999px;
   border: 0;
-  background: rgba(241, 245, 249, 0.9);
-  color: #475569;
+  background: #f0f9ff;
+  color: #0369A1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,20 +500,20 @@
   transition: background-color 180ms ease, transform 180ms ease;
 }
 .depth-overlay__close:hover {
-  background: #e2e8f0;
+  background: #e0f2fe;
   transform: scale(1.06);
 }
 .dark .depth-overlay__close {
   background: rgba(12, 74, 110, 0.7);
-  color: #e2e8f0;
+  color: #e0f2fe;
 }
 .depth-overlay__close--dark {
   position: static;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(56, 189, 248, 0.14);
   color: #ffffff;
 }
 .depth-overlay__close--dark:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(56, 189, 248, 0.26);
 }
 
 @media (max-width: 520px) {

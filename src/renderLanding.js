@@ -183,7 +183,7 @@ function renderMembersList() {
 
   const items = classMembers.map(memberName => {
     const li = document.createElement('li');
-    li.className = 'px-4 py-2.5 rounded-xl bg-white/10 border border-white/10 text-sm font-medium text-white/95 text-center';
+    li.className = 'px-4 py-2.5 rounded-xl bg-ocean-900/50 border border-ocean-400/20 text-sm font-medium text-ocean-50 text-center';
     li.textContent = memberName;
     return li;
   });

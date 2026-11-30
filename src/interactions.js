@@ -1,5 +1,9 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { announce } from './status.js';
 import { scheduleDays } from './data/classProfile.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function initializeInteractions() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,117 +41,173 @@ export function initializeInteractions() {
     applyTheme(!document.documentElement.classList.contains('dark'));
   });
 
-  // 2. Right-Side Vertical Pill Navbar & Hero Depth Parallax
+  // 2. Right-Side Vertical Pill Navbar via ScrollTrigger
   const sideNavbar = document.getElementById('sideNavbar');
   const sideNavItems = Array.from(document.querySelectorAll('#sideNavbar .side-nav__item'));
-  const heroSection = document.getElementById('about');
   const strukturSection = document.getElementById('struktur');
-  const heroDepthElements = Array.from(document.querySelectorAll('[data-hero-depth]'));
   const trackedSections = ['about', 'struktur', 'jadwal', 'komentar']
     .map(id => document.getElementById(id))
     .filter(Boolean);
 
-  let scrollTicking = false;
+  function setActiveNavItem(activeId) {
+    sideNavItems.forEach(item => {
+      const isActive = item.dataset.section === activeId;
+      item.classList.toggle('is-active', isActive);
+      if (isActive) {
+        item.setAttribute('aria-current', 'true');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+  }
 
-  function updateScrollEffects() {
-    scrollTicking = false;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const viewportHeight = window.innerHeight || 800;
+  if (sideNavbar && strukturSection) {
+    ScrollTrigger.create({
+      trigger: strukturSection,
+      start: 'top 65%',
+      onEnter: () => sideNavbar.classList.remove('side-nav--hidden'),
+      onLeaveBack: () => sideNavbar.classList.add('side-nav--hidden'),
+    });
+  }
 
-    // Show side navbar starting at the second section (#struktur), hidden in Hero
-    if (sideNavbar && strukturSection) {
-      const strukturRect = strukturSection.getBoundingClientRect();
-      const showNav = strukturRect.top <= viewportHeight * 0.65;
-      sideNavbar.classList.toggle('side-nav--hidden', !showNav);
+  trackedSections.forEach(section => {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 45%',
+      end: 'bottom 45%',
+      onEnter: () => setActiveNavItem(section.id),
+      onEnterBack: () => setActiveNavItem(section.id),
+    });
+  });
+
+  // 3. GSAP + ScrollTrigger Animations (Respecting prefers-reduced-motion)
+  const mm = gsap.matchMedia();
+
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const heroLeftCol = document.getElementById('heroLeftCol');
+    const heroRightCol = document.getElementById('heroRightCol');
+    const heroSection = document.getElementById('about');
+    const heroDepthElements = Array.from(document.querySelectorAll('[data-hero-depth]'));
+
+    // Hero entrance from left & right boundaries
+    if (heroLeftCol) {
+      gsap.from(heroLeftCol, {
+        x: -60,
+        opacity: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
     }
 
-    // Update active pill based on current section in view
-    if (trackedSections.length > 0 && sideNavItems.length > 0) {
-      const probeY = viewportHeight * 0.42;
-      let activeId = trackedSections[0].id;
-
-      trackedSections.forEach(section => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= probeY) {
-          activeId = section.id;
-        }
-      });
-
-      sideNavItems.forEach(item => {
-        const isActive = item.dataset.section === activeId;
-        item.classList.toggle('is-active', isActive);
-        if (isActive) {
-          item.setAttribute('aria-current', 'true');
-        } else {
-          item.removeAttribute('aria-current');
-        }
+    if (heroRightCol) {
+      gsap.from(heroRightCol, {
+        x: 60,
+        opacity: 0,
+        duration: 0.85,
+        delay: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
       });
     }
 
     // Hero scroll depth parallax: elements move upward and fade out, lower elements move slower
-    if (!prefersReducedMotion && heroSection && heroDepthElements.length > 0) {
-      const heroHeight = heroSection.offsetHeight || viewportHeight;
-      const clampedScroll = Math.min(Math.max(scrollY, 0), heroHeight);
-      const fadeProgress = Math.min(clampedScroll / (heroHeight * 0.72), 1);
-      const opacity = Math.max(1 - fadeProgress, 0);
+    if (heroSection && heroDepthElements.length > 0) {
+      const heroHeight = () => heroSection.offsetHeight || window.innerHeight || 800;
 
       heroDepthElements.forEach(el => {
         const depthSpeed = Number.parseFloat(el.dataset.heroDepth || '0.25');
-        const translateY = -(clampedScroll * depthSpeed);
-        el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
-        el.style.opacity = String(opacity.toFixed(3));
+        gsap.to(el, {
+          y: () => -(heroHeight() * depthSpeed * 0.85),
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: '85% top',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
       });
     }
-  }
 
-  window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      scrollTicking = true;
-      window.requestAnimationFrame(updateScrollEffects);
-    }
-  }, { passive: true });
+    // Bottom-to-top depth reveal for each section
+    document.querySelectorAll('.depth-section').forEach(section => {
+      const layers = section.querySelectorAll('.depth-layer');
+      if (layers.length === 0) return;
 
-  window.addEventListener('resize', updateScrollEffects, { passive: true });
-  updateScrollEffects();
-
-  // 3. Bottom-to-Top Depth Reveal for Sections
-  const depthSections = document.querySelectorAll('.depth-section');
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
+      gsap.from(layers, {
+        y: (_, target) => {
+          const speed = Number.parseInt(target.dataset.depthSpeed || '1', 10);
+          return 44 + (speed - 1) * 20;
+        },
+        scale: (_, target) => {
+          const speed = Number.parseInt(target.dataset.depthSpeed || '1', 10);
+          return 0.98 - (speed - 1) * 0.015;
+        },
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.11,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 84%',
+          once: true,
+        },
       });
-    }, { threshold: 0.1 });
+    });
 
-    depthSections.forEach(section => revealObserver.observe(section));
-  } else {
-    depthSections.forEach(section => section.classList.add('is-visible'));
-  }
+    // Staggered bottom-to-top reveal for schedule cards
+    const scheduleCards = document.querySelectorAll('.schedule-grid-card');
+    if (scheduleCards.length > 0) {
+      gsap.from(scheduleCards, {
+        y: 42,
+        scale: 0.96,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '#scheduleContainer',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }
+  });
 
-  // 4. Overlay Helpers (Bottom-to-Top Depth Enter & Exit)
+  // 4. GSAP Overlay Helpers (Bottom-to-Top Depth Enter & Exit)
   let activeOverlay = null;
   let activeTrigger = null;
-  let closeTimer = null;
 
   function openOverlay(overlayEl, triggerEl) {
     if (!overlayEl) return;
-    if (closeTimer) {
-      window.clearTimeout(closeTimer);
-      closeTimer = null;
-    }
+
+    const backdrop = overlayEl.querySelector('.depth-overlay__backdrop');
+    const panel = overlayEl.querySelector('.depth-overlay__panel');
+
+    gsap.killTweensOf([backdrop, panel]);
 
     activeOverlay = overlayEl;
     activeTrigger = triggerEl || document.activeElement;
-    overlayEl.classList.remove('is-closing');
+    overlayEl.classList.add('is-open');
     overlayEl.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 
-    // Force reflow so transition plays cleanly from bottom
-    void overlayEl.offsetWidth;
-    overlayEl.classList.add('is-open');
+    if (prefersReducedMotion) {
+      gsap.set(backdrop, { opacity: 1 });
+      gsap.set(panel, { opacity: 1, y: 0, scale: 1 });
+    } else {
+      gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.32, ease: 'power2.out' });
+      gsap.fromTo(
+        panel,
+        { opacity: 0, y: 72, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: 'power3.out' },
+      );
+    }
 
     const closeBtn = overlayEl.querySelector('.depth-overlay__close');
     closeBtn?.focus();
@@ -156,13 +216,15 @@ export function initializeInteractions() {
   function closeOverlay(overlayEl = activeOverlay) {
     if (!overlayEl || !overlayEl.classList.contains('is-open')) return;
 
-    overlayEl.classList.add('is-closing');
-    overlayEl.classList.remove('is-open');
-    overlayEl.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    const backdrop = overlayEl.querySelector('.depth-overlay__backdrop');
+    const panel = overlayEl.querySelector('.depth-overlay__panel');
+
+    gsap.killTweensOf([backdrop, panel]);
 
     const finishClose = () => {
-      overlayEl.classList.remove('is-closing');
+      overlayEl.classList.remove('is-open');
+      overlayEl.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
       if (activeOverlay === overlayEl) {
         activeOverlay = null;
       }
@@ -175,7 +237,15 @@ export function initializeInteractions() {
     if (prefersReducedMotion) {
       finishClose();
     } else {
-      closeTimer = window.setTimeout(finishClose, 380);
+      gsap.to(backdrop, { opacity: 0, duration: 0.28, ease: 'power2.in' });
+      gsap.to(panel, {
+        opacity: 0,
+        y: -44,
+        scale: 0.95,
+        duration: 0.32,
+        ease: 'power2.in',
+        onComplete: finishClose,
+      });
     }
   }
 
