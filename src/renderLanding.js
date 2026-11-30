@@ -1,295 +1,529 @@
-import {
-  classMeta,
-  leadership,
-  scheduleDays,
-  classMembers
-} from './data/classProfile.js';
+import { classInfo } from './data/class.js';
+import { schedule, scheduleDays } from './data/schedule.js';
+import { organization } from './data/organization.js';
+import { members } from './data/members.js';
+import { gallery, galleryCategories } from './data/gallery.js';
+import { announcements } from './data/announcements.js';
 
-function sanitizeHref(href) {
-  if (typeof href !== 'string') return '#';
-  const trimmed = href.trim();
-  if (
-    trimmed.startsWith('#') ||
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('./') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('mailto:')
-  ) {
-    return trimmed;
-  }
-  return '#';
+function escapeHtml(str = '') {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
-function createIcon(iconClass, extraClasses = '') {
-  const icon = document.createElement('i');
-  icon.className = `${iconClass || 'ph ph-sparkle'} ${extraClasses}`.trim();
-  icon.setAttribute('aria-hidden', 'true');
-  return icon;
+function getInitials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
 }
 
-function renderHeroSection() {
-  if (!classMeta) return;
-
-  const subtitleEl = document.getElementById('heroSubtitle');
-  if (subtitleEl && classMeta.subtitle) {
-    subtitleEl.textContent = classMeta.subtitle;
-  }
-
-  const valuesGrid = document.getElementById('heroValuesGrid');
-  if (valuesGrid && Array.isArray(classMeta.values)) {
-    const valueCards = classMeta.values.map(item => {
-      const card = document.createElement('div');
-      card.className = 'p-2.5 rounded-xl bg-slate-50 dark:bg-ocean-900/40 border border-slate-200/50 dark:border-ocean-800/40';
-      const label = document.createElement('span');
-      label.className = 'font-bold text-ocean-600 dark:text-ocean-400';
-      label.textContent = `${item.label}: `;
-      const body = document.createTextNode(item.text || '');
-      card.append(label, body);
-      return card;
-    });
-    valuesGrid.replaceChildren(...valueCards);
-  }
-
-  const topStatCard = document.getElementById('heroTopStatCard');
-  if (topStatCard) {
-    const card = document.createElement('div');
-    card.className = 'p-5 sm:p-6 rounded-2xl glass-card text-center transition hover:-translate-y-0.5 duration-200 flex flex-col justify-center shadow-sm';
-    const valueEl = document.createElement('div');
-    valueEl.className = 'text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white';
-    valueEl.textContent = String(classMeta.studentCount ?? 36);
-    const labelEl = document.createElement('div');
-    labelEl.className = 'text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1';
-    labelEl.textContent = 'Siswa Kelas';
-    card.append(valueEl, labelEl);
-    topStatCard.replaceChildren(card);
-  }
-
-  const statsGrid = document.getElementById('heroStatsGrid');
-  if (statsGrid) {
-    const stats = [
-      {
-        value: String(classMeta.productiveSubjectsCount ?? 4),
-        label: 'Mapel Produktif',
-        valueClass: 'text-2xl sm:text-3xl font-extrabold text-ocean-600 dark:text-ocean-400'
-      },
-      {
-        value: classMeta.academicYear || '2026/2027',
-        label: 'Tahun Ajaran',
-        valueClass: 'text-xl sm:text-2xl font-extrabold text-amber-500'
-      }
-    ];
-
-    const statCards = stats.map(stat => {
-      const card = document.createElement('div');
-      card.className = 'p-4 rounded-2xl glass-card text-center transition hover:-translate-y-0.5 duration-200 flex flex-col justify-center shadow-sm';
-      const valueEl = document.createElement('div');
-      valueEl.className = stat.valueClass;
-      valueEl.textContent = stat.value;
-      const labelEl = document.createElement('div');
-      labelEl.className = 'text-xs font-medium text-slate-500 dark:text-slate-400 mt-1';
-      labelEl.textContent = stat.label;
-      card.append(valueEl, labelEl);
-      return card;
-    });
-
-    statsGrid.replaceChildren(...statCards);
-  }
+function formatDateId(isoDate) {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
 }
 
-function createOrganizationNode({ role, name, description, badge }) {
-  const node = document.createElement('div');
-  node.className = 'org-chart__node';
-
-  const roleEl = document.createElement('span');
-  roleEl.className = 'org-chart__role';
-  roleEl.textContent = role;
-
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'org-chart__name';
-  button.textContent = name;
-  button.dataset.personRole = role;
-  button.dataset.personName = name;
-  button.dataset.personDesc = description || 'Pengurus aktif Kelas 10 RPL.';
-  button.dataset.personBadge = badge || 'Pengurus Kelas';
-  button.setAttribute('aria-label', `Lihat detail ${role}: ${name}`);
-
-  node.append(roleEl, button);
-  return node;
+function renderMediaPlaceholder(altText, extraClass = '') {
+  return `
+    <div class="media-placeholder ${extraClass}" role="img" aria-label="${escapeHtml(altText)}">
+      <span class="media-placeholder-tag">Placeholder Media</span>
+      <p class="media-placeholder-alt">ALT: ${escapeHtml(altText)}</p>
+    </div>
+  `;
 }
 
-function renderAdvisorCard(container, advisor) {
-  if (!container || !advisor) return;
-
-  container.replaceChildren(createOrganizationNode({
-    role: advisor.role || advisor.badge || 'Wali Kelas',
-    name: advisor.name,
-    description: advisor.bio || '',
-    badge: advisor.badge || 'Wali Kelas',
-  }));
+function renderSectionHeading({ id, eyebrow, title, description }) {
+  return `
+    <div class="section-heading">
+      ${eyebrow ? `<span class="eyebrow">${escapeHtml(eyebrow)}</span>` : ''}
+      <h2 id="${escapeHtml(id)}" class="section-title">${escapeHtml(title)}</h2>
+      ${description ? `<p class="section-desc">${escapeHtml(description)}</p>` : ''}
+    </div>
+  `;
 }
 
-function renderCoreLeadership(container, coreItems) {
-  if (!container || !Array.isArray(coreItems)) return;
-
-  const tiers = [...new Set(coreItems.map(item => item.tier || 1))].sort((a, b) => a - b);
-  const content = [];
-
-  tiers.forEach((tier, index) => {
-    if (index > 0) {
-      const connector = document.createElement('div');
-      connector.className = 'org-chart__connector';
-      connector.setAttribute('aria-hidden', 'true');
-      content.push(connector);
-    }
-
-    const row = document.createElement('div');
-    row.className = 'org-chart__tier';
-    coreItems
-      .filter(item => (item.tier || 1) === tier)
-      .forEach(item => row.appendChild(createOrganizationNode({
-        role: item.role,
-        name: item.name,
-        description: item.description,
-        badge: 'Pengurus Inti',
-      })));
-    content.push(row);
-  });
-
-  container.replaceChildren(...content);
+function renderEmptyState(title, description) {
+  return `
+    <div class="empty-state">
+      <h3 class="empty-state-title">${escapeHtml(title)}</h3>
+      <p class="empty-state-desc">${escapeHtml(description)}</p>
+    </div>
+  `;
 }
 
-function renderCoordinators(container, coordinatorItems) {
-  if (!container || !Array.isArray(coordinatorItems)) return;
+export function renderScheduleContent(selectedDay) {
+  const items = schedule
+    .filter((item) => item.day === selectedDay)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-  const tier = document.createElement('div');
-  tier.className = 'org-chart__tier';
-  coordinatorItems.forEach(item => {
-    tier.appendChild(createOrganizationNode({
-      role: item.role,
-      name: item.name,
-      description: item.description,
-      badge: 'Koordinator',
-    }));
-  });
-
-  container.replaceChildren(tier);
-}
-
-function renderMembersList() {
-  const membersList = document.getElementById('membersList');
-  if (!membersList || !Array.isArray(classMembers)) return;
-
-  const items = classMembers.map(memberName => {
-    const li = document.createElement('li');
-    li.className = 'px-4 py-2.5 rounded-xl bg-ocean-900/50 border border-ocean-400/20 text-sm font-medium text-ocean-50 text-center';
-    li.textContent = memberName;
-    return li;
-  });
-
-  membersList.replaceChildren(...items);
-}
-
-function renderLeadershipSection() {
-  if (!leadership) return;
-  renderAdvisorCard(document.getElementById('strukturAdvisorContainer'), leadership.advisor);
-  renderCoreLeadership(document.getElementById('strukturCoreGrid'), leadership.core);
-  renderCoordinators(document.getElementById('strukturCoordinatorGrid'), leadership.coordinators);
-  renderMembersList();
-}
-
-function createScheduleSubjectItem(subject) {
-  const item = document.createElement('li');
-  item.className = `schedule-row${subject.isCleaning ? ' schedule-row--activity' : ''}`;
-
-  const info = document.createElement('div');
-  info.className = 'schedule-row__info';
-  const name = document.createElement('span');
-  name.className = 'schedule-row__name';
-  name.textContent = subject.name;
-
-  info.appendChild(name);
-  const details = [subject.teacher, subject.note].filter(Boolean);
-  if (details.length > 0) {
-    const detail = document.createElement('span');
-    detail.className = 'schedule-row__detail';
-    detail.textContent = details.join(' · ');
-    info.appendChild(detail);
+  if (items.length === 0) {
+    return renderEmptyState(
+      'Jadwal untuk hari ini belum tersedia.',
+      'Silakan pilih hari lain atau perbarui data jadwal di src/data/schedule.js.'
+    );
   }
 
-  const time = document.createElement('span');
-  time.className = 'schedule-row__time';
-  time.textContent = subject.time;
+  const tableRows = items
+    .map(
+      (item) => `
+      <tr class="${item.isBreak ? 'schedule-row-break' : ''}">
+        <td>${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)}</td>
+        <td><strong>${escapeHtml(item.subject)}</strong></td>
+        <td>${item.isBreak ? '—' : escapeHtml(item.teacher || '—')}</td>
+        <td>${item.isBreak ? '—' : escapeHtml(item.room || '—')}</td>
+      </tr>
+    `
+    )
+    .join('');
 
-  item.append(info, time);
-  return item;
+  const mobileCards = items
+    .map(
+      (item) => `
+      <article class="schedule-card ${item.isBreak ? 'is-break' : ''}">
+        <span class="schedule-time">${escapeHtml(item.startTime)} – ${escapeHtml(item.endTime)}</span>
+        <h3 class="schedule-subject">${escapeHtml(item.subject)}</h3>
+        ${
+          item.isBreak
+            ? '<p class="schedule-meta">Waktu istirahat</p>'
+            : `<p class="schedule-meta">${escapeHtml(item.teacher || '—')} · ${escapeHtml(item.room || '—')}</p>`
+        }
+      </article>
+    `
+    )
+    .join('');
+
+  return `
+    <div class="schedule-table-wrap">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th scope="col">Waktu</th>
+            <th scope="col">Mata Pelajaran</th>
+            <th scope="col">Guru</th>
+            <th scope="col">Ruang</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+    <div class="schedule-mobile-list">${mobileCards}</div>
+  `;
 }
 
-function renderScheduleSection() {
-  const scheduleContainer = document.getElementById('scheduleContainer');
-  if (!scheduleContainer || !Array.isArray(scheduleDays)) return;
+export function renderGalleryItems(selectedCategory) {
+  const items =
+    selectedCategory === 'Semua'
+      ? gallery
+      : gallery.filter((item) => item.category === selectedCategory);
 
-  const cards = scheduleDays.map(day => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'reference-board schedule-grid-card';
-    card.dataset.dayKey = day.dayKey;
-    card.setAttribute('aria-label', `Lihat detail jadwal hari ${day.dayName}`);
+  if (items.length === 0) {
+    return renderEmptyState(
+      'Foto kegiatan akan ditambahkan',
+      'Belum ada dokumentasi pada kategori ini.'
+    );
+  }
 
-    const header = document.createElement('div');
-    header.className = 'schedule-day-card__header';
-
-    const dayTitle = document.createElement('h3');
-    dayTitle.className = 'schedule-day-card__title';
-    dayTitle.textContent = day.dayName;
-
-    const hours = document.createElement('span');
-    hours.className = 'schedule-day-card__hours';
-    hours.textContent = day.hoursLabel;
-
-    header.append(dayTitle, hours);
-
-    const list = document.createElement('ul');
-    list.className = 'schedule-table';
-    if (Array.isArray(day.subjects)) {
-      day.subjects.forEach(subject => {
-        list.appendChild(createScheduleSubjectItem(subject));
-      });
-    }
-
-    card.append(header, list);
-    return card;
-  });
-
-  scheduleContainer.replaceChildren(...cards);
+  return `
+    <div class="gallery-grid">
+      ${items
+        .map(
+          (item) => `
+          <button
+            type="button"
+            class="gallery-card"
+            data-gallery-id="${escapeHtml(item.id)}"
+            aria-label="Buka foto: ${escapeHtml(item.title)}"
+          >
+            ${renderMediaPlaceholder(item.alt, 'media-placeholder-gallery')}
+            <div class="gallery-caption">
+              <h3 class="gallery-title">${escapeHtml(item.title)}</h3>
+              <p class="gallery-meta">${escapeHtml(item.category)} · ${escapeHtml(formatDateId(item.date))}</p>
+            </div>
+          </button>
+        `
+        )
+        .join('')}
+    </div>
+  `;
 }
 
-function renderFooterSocials() {
-  const container = document.getElementById('footerSocialLinks');
-  if (!container || !Array.isArray(classMeta?.socials)) return;
-
-  const links = classMeta.socials.map(social => {
-    const anchor = document.createElement('a');
-    const safeHref = sanitizeHref(social.href);
-    anchor.href = safeHref;
-    anchor.title = social.title || social.label;
-    anchor.setAttribute('aria-label', social.label);
-    if (safeHref.startsWith('http://') || safeHref.startsWith('https://')) {
-      anchor.target = '_blank';
-      anchor.rel = 'noopener noreferrer';
-    }
-    anchor.className = `w-9 h-9 rounded-xl bg-slate-100 dark:bg-ocean-900 text-slate-600 dark:text-ocean-300 hover:text-white ${social.hoverClass || 'hover:bg-ocean-700'} flex items-center justify-center text-lg transition shadow-sm`;
-    anchor.appendChild(createIcon(social.iconClass || 'ph ph-link'));
-    return anchor;
-  });
-
-  container.replaceChildren(...links);
+function getAnnouncementBadgeClass(category) {
+  if (category === 'Akademik') return 'badge-blue';
+  if (category === 'Kegiatan') return 'badge-green';
+  return 'badge-default';
 }
 
-export function renderLandingContent() {
-  renderHeroSection();
-  renderLeadershipSection();
-  renderScheduleSection();
-  renderFooterSocials();
+export function renderApp() {
+  const navItems = [
+    { href: '#beranda', label: 'Beranda' },
+    { href: '#profil', label: 'Profil' },
+    { href: '#jadwal', label: 'Jadwal' },
+    { href: '#organisasi', label: 'Organisasi' },
+    { href: '#galeri', label: 'Galeri' },
+  ];
+
+  const defaultDay = scheduleDays.find((d) => schedule.some((s) => s.day === d)) || 'Senin';
+
+  const orgTiers = ['Pembimbing', 'Pengurus Inti', 'Administrasi & Keuangan'];
+
+  const latestAnnouncements = [...announcements]
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, 3);
+
+  return `
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#beranda" class="brand">
+          <span class="brand-monogram" aria-hidden="true">RPL</span>
+          <span>${escapeHtml(classInfo.className)}</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+          ${navItems
+            .map(
+              (item, idx) =>
+                `<a href="${item.href}" class="nav-link ${idx === 0 ? 'is-active' : ''}">${escapeHtml(item.label)}</a>`
+            )
+            .join('')}
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#jadwal" class="btn btn-primary nav-cta">Lihat Jadwal</a>
+          <button
+            type="button"
+            class="nav-toggle"
+            id="nav-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="Buka menu navigasi"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="mobile-menu" hidden>
+        <nav class="mobile-menu-list" aria-label="Navigasi mobile">
+          ${navItems
+            .map((item) => `<a href="${item.href}" class="nav-link">${escapeHtml(item.label)}</a>`)
+            .join('')}
+          <a href="#anggota" class="nav-link">Anggota</a>
+          <a href="#pengumuman" class="nav-link">Pengumuman</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section id="beranda" class="section" aria-labelledby="hero-heading">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">${escapeHtml(classInfo.heroEyebrow)}</span>
+            <h1 id="hero-heading" class="hero-title">${escapeHtml(classInfo.heroHeadline)}</h1>
+            <p class="hero-desc">${escapeHtml(classInfo.heroDescription)}</p>
+            <div class="hero-actions">
+              <a href="#profil" class="btn btn-primary">Jelajahi Kelas</a>
+              <a href="#jadwal" class="btn btn-secondary">Lihat Jadwal</a>
+            </div>
+          </div>
+          <div>
+            ${renderMediaPlaceholder(classInfo.heroImageAlt, 'media-placeholder-hero')}
+          </div>
+        </div>
+      </section>
+
+      <section class="quick-info-wrap" aria-label="Ringkasan informasi kelas">
+        <div class="container quick-info-grid">
+          <div class="info-item">
+            <span class="info-label">Nama Kelas</span>
+            <span class="info-value">${escapeHtml(classInfo.className)}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Wali Kelas</span>
+            <span class="info-value">${escapeHtml(classInfo.homeroomTeacher)}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Jumlah Siswa</span>
+            <span class="info-value">${escapeHtml(classInfo.studentCount)} Siswa</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Tahun Ajaran</span>
+            <span class="info-value">${escapeHtml(classInfo.academicYear)}</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="profil" class="section" aria-labelledby="profil-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'profil-heading',
+            eyebrow: 'Profil Kelas',
+            title: 'Kenalan dengan Kelas Kami',
+            description: `${classInfo.className} — ${classInfo.major}`,
+          })}
+          <div class="profile-grid">
+            <div class="profile-text">
+              ${classInfo.profileParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+              ${
+                classInfo.motto
+                  ? `
+                <div class="motto-box">
+                  <span class="motto-label">Motto Kelas</span>
+                  <p class="motto-text">${escapeHtml(classInfo.motto)}</p>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+            <div>
+              ${renderMediaPlaceholder(classInfo.profileImageAlt, 'media-placeholder-profile')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="jadwal" class="section section-surface" aria-labelledby="jadwal-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'jadwal-heading',
+            eyebrow: 'Jadwal Mingguan',
+            title: 'Jadwal Pelajaran',
+            description: 'Pilih hari untuk melihat mata pelajaran, guru pengampu, dan ruang belajar.',
+          })}
+          <div class="tabs" role="tablist" aria-label="Filter hari jadwal">
+            ${scheduleDays
+              .map(
+                (day) => `
+              <button
+                type="button"
+                role="tab"
+                class="tab-btn ${day === defaultDay ? 'is-active' : ''}"
+                aria-selected="${day === defaultDay ? 'true' : 'false'}"
+                data-schedule-day="${escapeHtml(day)}"
+              >
+                ${escapeHtml(day)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+          <div id="schedule-content">
+            ${renderScheduleContent(defaultDay)}
+          </div>
+        </div>
+      </section>
+
+      <section id="organisasi" class="section" aria-labelledby="organisasi-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'organisasi-heading',
+            eyebrow: 'Pengurus',
+            title: 'Struktur Organisasi Kelas',
+            description: 'Susunan pengurus yang membantu koordinasi kegiatan dan administrasi kelas.',
+          })}
+          ${orgTiers
+            .map((tier) => {
+              const people = organization.filter((p) => p.tier === tier);
+              if (people.length === 0) return '';
+              return `
+                <div class="org-tier">
+                  <h3 class="org-tier-label">${escapeHtml(tier)}</h3>
+                  <div class="org-grid">
+                    ${people
+                      .map(
+                        (person) => `
+                      <article class="person-card">
+                        <div class="person-avatar" aria-hidden="true">${escapeHtml(getInitials(person.name))}</div>
+                        <div>
+                          <h4 class="person-name">${escapeHtml(person.name)}</h4>
+                          <p class="person-role">${escapeHtml(person.role || '')}</p>
+                        </div>
+                        ${person.description ? `<p class="person-desc">${escapeHtml(person.description)}</p>` : ''}
+                      </article>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </section>
+
+      <section id="anggota" class="section section-surface" aria-labelledby="anggota-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'anggota-heading',
+            eyebrow: `${members.length} Siswa Terdaftar`,
+            title: 'Anggota Kelas',
+            description: 'Daftar siswa kelas X RPL yang ditampilkan sesuai izin publikasi.',
+          })}
+          <div class="members-grid">
+            ${members
+              .map(
+                (member) => `
+              <article class="person-card">
+                <div class="person-avatar" aria-hidden="true">${escapeHtml(getInitials(member.name))}</div>
+                <div>
+                  <h3 class="person-name">${escapeHtml(member.name)}</h3>
+                  ${
+                    member.attendanceNumber
+                      ? `<p class="person-desc">Absen ${escapeHtml(member.attendanceNumber)}</p>`
+                      : ''
+                  }
+                </div>
+              </article>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+
+      <section id="galeri" class="section" aria-labelledby="galeri-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'galeri-heading',
+            eyebrow: 'Dokumentasi',
+            title: 'Cerita dalam Bingkai',
+            description: 'Kumpulan momen belajar, praktik laboratorium, lomba, dan kegiatan kelas.',
+          })}
+          <div class="tabs" role="tablist" aria-label="Filter kategori galeri">
+            ${galleryCategories
+              .map(
+                (cat, idx) => `
+              <button
+                type="button"
+                role="tab"
+                class="tab-btn ${idx === 0 ? 'is-active' : ''}"
+                aria-selected="${idx === 0 ? 'true' : 'false'}"
+                data-gallery-category="${escapeHtml(cat)}"
+              >
+                ${escapeHtml(cat)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+          <div id="gallery-content">
+            ${renderGalleryItems('Semua')}
+          </div>
+        </div>
+      </section>
+
+      <section id="pengumuman" class="section section-surface" aria-labelledby="pengumuman-heading">
+        <div class="container">
+          ${renderSectionHeading({
+            id: 'pengumuman-heading',
+            eyebrow: 'Informasi',
+            title: 'Info Terbaru',
+            description: 'Pengumuman akademik, kegiatan, dan informasi umum terbaru untuk kelas.',
+          })}
+          ${
+            latestAnnouncements.length === 0
+              ? renderEmptyState('Belum ada pengumuman.', 'Informasi terbaru akan ditampilkan di sini.')
+              : `
+            <div class="announcement-grid">
+              ${latestAnnouncements
+                .map(
+                  (item) => `
+                <article class="announcement-card ${item.important ? 'is-important' : ''}">
+                  <div class="badge-row">
+                    <span class="badge ${getAnnouncementBadgeClass(item.category)}">${escapeHtml(item.category)}</span>
+                    ${item.important ? '<span class="badge badge-red">Penting</span>' : ''}
+                  </div>
+                  <h3 class="announcement-title">${escapeHtml(item.title)}</h3>
+                  <p class="announcement-excerpt">${escapeHtml(item.excerpt)}</p>
+                  <time class="announcement-date" datetime="${escapeHtml(item.publishedAt)}">${escapeHtml(formatDateId(item.publishedAt))}</time>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          `
+          }
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="#beranda" class="brand">
+              <span class="brand-monogram" aria-hidden="true">RPL</span>
+              <span>${escapeHtml(classInfo.className)}</span>
+            </a>
+            <p class="footer-desc">
+              Setiap baris kode punya cerita. Setiap proses punya pelajaran. Inilah perjalanan kelas kami.
+            </p>
+          </div>
+          <nav class="footer-links" aria-label="Navigasi footer">
+            <a href="#beranda">Beranda</a>
+            <a href="#profil">Profil</a>
+            <a href="#jadwal">Jadwal</a>
+            <a href="#organisasi">Organisasi</a>
+            <a href="#anggota">Anggota</a>
+            <a href="#galeri">Galeri</a>
+            <a href="#pengumuman">Pengumuman</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          ${new Date().getFullYear()} ${escapeHtml(classInfo.className)} · Dibuat sebagai bagian dari Final Project.
+        </div>
+      </div>
+    </footer>
+
+    <div
+      id="gallery-lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+      hidden
+    >
+      <div class="lightbox-dialog">
+        <div class="lightbox-header">
+          <h3 id="lightbox-title" class="lightbox-title">Detail Foto</h3>
+          <button
+            type="button"
+            id="lightbox-close"
+            class="btn btn-secondary"
+            aria-label="Tutup lightbox"
+          >
+            Tutup
+          </button>
+        </div>
+        <div id="lightbox-body"></div>
+        <div class="lightbox-footer">
+          <button
+            type="button"
+            id="lightbox-prev"
+            class="btn btn-secondary"
+            aria-label="Foto sebelumnya"
+          >
+            Sebelumnya
+          </button>
+          <button
+            type="button"
+            id="lightbox-next"
+            class="btn btn-secondary"
+            aria-label="Foto berikutnya"
+          >
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
 }

@@ -1,14 +1,9 @@
 import './styles.css';
-import { renderLandingContent } from './renderLanding.js';
-import { initializeInteractions } from './interactions.js';
-import { initializeComments } from './comments.js';
-import { createCommentsReference } from './firebase.js';
+import { renderApp } from './renderLanding.js';
+import { initInteractions } from './interactions.js';
 
-renderLandingContent();
-initializeInteractions();
-
-try {
-  initializeComments(createCommentsReference());
-} catch (error) {
-  initializeComments(null, error);
+const app = document.getElementById('app');
+if (app) {
+  app.innerHTML = renderApp();
+  initInteractions();
 }
