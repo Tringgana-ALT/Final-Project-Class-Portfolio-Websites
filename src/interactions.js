@@ -1,229 +1,311 @@
 import { announce } from './status.js';
+import { scheduleDays } from './data/classProfile.js';
 
 export function initializeInteractions() {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Theme Toggle
   const themeToggle = document.getElementById('themeToggle');
   const themeIcon = document.getElementById('themeIcon');
 
   function applyTheme(isDark) {
     if (isDark) {
       document.documentElement.classList.add('dark');
-      themeIcon.classList.replace('ph-moon', 'ph-sun');
-      themeToggle.setAttribute('aria-label', 'Ganti ke tema terang');
+      themeIcon?.classList.replace('ph-moon', 'ph-sun');
+      themeToggle?.setAttribute('aria-label', 'Ganti ke tema terang');
     } else {
       document.documentElement.classList.remove('dark');
-      themeIcon.classList.replace('ph-sun', 'ph-moon');
-      themeToggle.setAttribute('aria-label', 'Ganti ke tema gelap');
+      themeIcon?.classList.replace('ph-sun', 'ph-moon');
+      themeToggle?.setAttribute('aria-label', 'Ganti ke tema gelap');
     }
 
     try {
       localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
-    } catch (error) {
+    } catch {
       announce('Tema berubah, tetapi preferensi tema tidak dapat disimpan di browser ini.');
     }
   }
 
   try {
     applyTheme(localStorage.getItem('theme_mode') === 'dark');
-  } catch (error) {
+  } catch {
     applyTheme(false);
     announce('Preferensi tema tidak dapat dibaca dari browser ini.');
   }
 
-  themeToggle.addEventListener('click', () => {
+  themeToggle?.addEventListener('click', () => {
     applyTheme(!document.documentElement.classList.contains('dark'));
   });
 
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+  // 2. Right-Side Vertical Pill Navbar & Hero Depth Parallax
+  const sideNavbar = document.getElementById('sideNavbar');
+  const sideNavItems = Array.from(document.querySelectorAll('#sideNavbar .side-nav__item'));
+  const heroSection = document.getElementById('about');
+  const strukturSection = document.getElementById('struktur');
+  const heroDepthElements = Array.from(document.querySelectorAll('[data-hero-depth]'));
+  const trackedSections = ['about', 'struktur', 'jadwal', 'komentar']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
 
-  function setMobileMenuOpen(isOpen) {
-    mobileMenu.classList.toggle('hidden', !isOpen);
-    mobileMenuIcon.classList.toggle('ph-list', !isOpen);
-    mobileMenuIcon.classList.toggle('ph-x', isOpen);
-    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
-    mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
-  }
+  let scrollTicking = false;
 
-  mobileMenuBtn.addEventListener('click', () => {
-    setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
-  });
+  function updateScrollEffects() {
+    scrollTicking = false;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const viewportHeight = window.innerHeight || 800;
 
-  document.querySelectorAll('.mobile-link').forEach(link => {
-    link.addEventListener('click', () => setMobileMenuOpen(false));
-  });
-
-  const terminalScreen = document.getElementById('terminalScreen');
-  const cliDynamicLogs = document.getElementById('cliDynamicLogs');
-  const terminalCurrentInput = document.getElementById('terminalCurrentInput');
-  const cliResponses = {
-    'npm run curhat': '[INFO] Kelas 10 RPL siap belajar dan berkarya bersama.',
-    'cat rules.txt': 'PRINSIP KELAS:\n1. Saling menghargai.\n2. Berkolaborasi dengan baik.\n3. Terus belajar dan mencoba.',
-    'ping lab_pc3': 'Mencoba terhubung ke ruang belajar...\nStatus: Belajar bersama, selangkah demi selangkah.'
-  };
-
-  function runCommand(command) {
-    terminalCurrentInput.textContent = command;
-
-    if (command === 'clear') {
-      cliDynamicLogs.replaceChildren();
-      terminalScreen.scrollTop = 0;
-      return;
+    // Show side navbar starting at the second section (#struktur), hidden in Hero
+    if (sideNavbar && strukturSection) {
+      const strukturRect = strukturSection.getBoundingClientRect();
+      const showNav = strukturRect.top <= viewportHeight * 0.65;
+      sideNavbar.classList.toggle('side-nav--hidden', !showNav);
     }
 
-    const logBlock = document.createElement('div');
-    logBlock.className = 'mt-2 pt-1 border-t border-slate-800 text-[11px] leading-relaxed';
-    const prompt = document.createElement('div');
-    prompt.className = 'text-emerald-400';
-    prompt.textContent = `siswa@10rpl:~$ ${command}`;
-    const output = document.createElement('div');
-    output.className = 'text-slate-300 mt-1 whitespace-pre-line pl-2 border-l border-ocean-600/70 font-mono';
-    output.textContent = cliResponses[command] || 'Perintah tidak dikenal. Silakan pilih perintah yang tersedia.';
-    logBlock.append(prompt, output);
-    cliDynamicLogs.appendChild(logBlock);
-    terminalScreen.scrollTop = terminalScreen.scrollHeight;
-  }
+    // Update active pill based on current section in view
+    if (trackedSections.length > 0 && sideNavItems.length > 0) {
+      const probeY = viewportHeight * 0.42;
+      let activeId = trackedSections[0].id;
 
-  document.querySelectorAll('[data-command]').forEach(button => {
-    button.addEventListener('click', () => runCommand(button.dataset.command));
-  });
-
-  const filterButtons = document.querySelectorAll('#galleryFilterButtons .filter-btn');
-  const galleryItems = document.querySelectorAll('#galleryGrid .gallery-item');
-
-  document.querySelectorAll('#galleryGrid img').forEach(image => {
-    image.addEventListener('error', () => image.classList.add('hidden'));
-  });
-
-  filterButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      filterButtons.forEach(filterButton => {
-        filterButton.classList.remove('active', 'bg-ocean-600', 'text-white');
-        filterButton.classList.add('bg-white', 'dark:bg-ocean-900/60', 'text-slate-700', 'dark:text-slate-200');
-        filterButton.setAttribute('aria-pressed', 'false');
+      trackedSections.forEach(section => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          activeId = section.id;
+        }
       });
 
-      button.classList.add('active', 'bg-ocean-600', 'text-white');
-      button.classList.remove('bg-white', 'dark:bg-ocean-900/60', 'text-slate-700', 'dark:text-slate-200');
-      button.setAttribute('aria-pressed', 'true');
-
-      const filter = button.dataset.filter;
-      galleryItems.forEach(item => {
-        item.style.display = filter === 'all' || item.dataset.category === filter ? 'block' : 'none';
+      sideNavItems.forEach(item => {
+        const isActive = item.dataset.section === activeId;
+        item.classList.toggle('is-active', isActive);
+        if (isActive) {
+          item.setAttribute('aria-current', 'true');
+        } else {
+          item.removeAttribute('aria-current');
+        }
       });
+    }
+
+    // Hero scroll depth parallax: elements move upward and fade out, lower elements move slower
+    if (!prefersReducedMotion && heroSection && heroDepthElements.length > 0) {
+      const heroHeight = heroSection.offsetHeight || viewportHeight;
+      const clampedScroll = Math.min(Math.max(scrollY, 0), heroHeight);
+      const fadeProgress = Math.min(clampedScroll / (heroHeight * 0.72), 1);
+      const opacity = Math.max(1 - fadeProgress, 0);
+
+      heroDepthElements.forEach(el => {
+        const depthSpeed = Number.parseFloat(el.dataset.heroDepth || '0.25');
+        const translateY = -(clampedScroll * depthSpeed);
+        el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+        el.style.opacity = String(opacity.toFixed(3));
+      });
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateScrollEffects);
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', updateScrollEffects, { passive: true });
+  updateScrollEffects();
+
+  // 3. Bottom-to-Top Depth Reveal for Sections
+  const depthSections = document.querySelectorAll('.depth-section');
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    depthSections.forEach(section => revealObserver.observe(section));
+  } else {
+    depthSections.forEach(section => section.classList.add('is-visible'));
+  }
+
+  // 4. Overlay Helpers (Bottom-to-Top Depth Enter & Exit)
+  let activeOverlay = null;
+  let activeTrigger = null;
+  let closeTimer = null;
+
+  function openOverlay(overlayEl, triggerEl) {
+    if (!overlayEl) return;
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+
+    activeOverlay = overlayEl;
+    activeTrigger = triggerEl || document.activeElement;
+    overlayEl.classList.remove('is-closing');
+    overlayEl.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    // Force reflow so transition plays cleanly from bottom
+    void overlayEl.offsetWidth;
+    overlayEl.classList.add('is-open');
+
+    const closeBtn = overlayEl.querySelector('.depth-overlay__close');
+    closeBtn?.focus();
+  }
+
+  function closeOverlay(overlayEl = activeOverlay) {
+    if (!overlayEl || !overlayEl.classList.contains('is-open')) return;
+
+    overlayEl.classList.add('is-closing');
+    overlayEl.classList.remove('is-open');
+    overlayEl.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+
+    const finishClose = () => {
+      overlayEl.classList.remove('is-closing');
+      if (activeOverlay === overlayEl) {
+        activeOverlay = null;
+      }
+      if (activeTrigger && typeof activeTrigger.focus === 'function') {
+        activeTrigger.focus();
+      }
+      activeTrigger = null;
+    };
+
+    if (prefersReducedMotion) {
+      finishClose();
+    } else {
+      closeTimer = window.setTimeout(finishClose, 380);
+    }
+  }
+
+  // 5. Detail Overlay for Struktur People & Jadwal Days
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailBadge = document.getElementById('detailOverlayBadge');
+  const detailTitle = document.getElementById('detailOverlayTitle');
+  const detailSubtitle = document.getElementById('detailOverlaySubtitle');
+  const detailBody = document.getElementById('detailOverlayBody');
+  const closeDetailBtn = document.getElementById('closeDetailOverlay');
+
+  function showPersonDetail(button) {
+    if (!detailOverlay || !detailBadge || !detailTitle || !detailSubtitle || !detailBody) return;
+
+    detailBadge.textContent = button.dataset.personBadge || 'Pengurus Kelas';
+    detailTitle.textContent = button.dataset.personName || '';
+    detailSubtitle.textContent = button.dataset.personRole || '';
+
+    const descBox = document.createElement('div');
+    descBox.className = 'p-4 rounded-2xl bg-slate-50 dark:bg-ocean-950/70 border border-slate-200/80 dark:border-ocean-800 text-sm text-slate-700 dark:text-slate-200 leading-relaxed';
+    descBox.textContent = button.dataset.personDesc || 'Pengurus aktif Kelas 10 RPL.';
+
+    detailBody.replaceChildren(descBox);
+    openOverlay(detailOverlay, button);
+  }
+
+  function showScheduleDetail(button) {
+    if (!detailOverlay || !detailBadge || !detailTitle || !detailSubtitle || !detailBody) return;
+
+    const dayKey = button.dataset.dayKey;
+    const day = scheduleDays.find(item => item.dayKey === dayKey);
+    if (!day) return;
+
+    detailBadge.textContent = 'Jadwal Pelajaran';
+    detailTitle.textContent = day.dayName;
+    detailSubtitle.textContent = `Jam Belajar: ${day.hoursLabel}`;
+
+    const list = document.createElement('ul');
+    list.className = 'space-y-2.5';
+
+    day.subjects.forEach(subject => {
+      const li = document.createElement('li');
+      li.className = 'p-3.5 rounded-2xl bg-slate-50 dark:bg-ocean-950/70 border border-slate-200/80 dark:border-ocean-800 space-y-1';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-start justify-between gap-2';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'text-sm font-bold text-slate-900 dark:text-white';
+      nameEl.textContent = subject.name;
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'text-xs font-mono text-ocean-600 dark:text-ocean-400 shrink-0';
+      timeEl.textContent = subject.time;
+
+      topRow.append(nameEl, timeEl);
+      li.appendChild(topRow);
+
+      if (subject.teacher) {
+        const teacherEl = document.createElement('p');
+        teacherEl.className = 'text-xs text-slate-600 dark:text-slate-300';
+        teacherEl.textContent = subject.teacher;
+        li.appendChild(teacherEl);
+      }
+
+      if (subject.badgeText || subject.note) {
+        const metaRow = document.createElement('div');
+        metaRow.className = 'flex flex-wrap items-center gap-2 pt-1';
+
+        if (subject.badgeText) {
+          const badge = document.createElement('span');
+          badge.className = 'px-2 py-0.5 rounded-md bg-ocean-100 dark:bg-ocean-900 text-ocean-700 dark:text-ocean-300 text-[10px] font-mono font-bold';
+          badge.textContent = subject.badgeText;
+          metaRow.appendChild(badge);
+        }
+
+        if (subject.note) {
+          const noteEl = document.createElement('span');
+          noteEl.className = 'text-[11px] text-amber-600 dark:text-amber-400 font-medium';
+          noteEl.textContent = subject.note;
+          metaRow.appendChild(noteEl);
+        }
+
+        li.appendChild(metaRow);
+      }
+
+      list.appendChild(li);
     });
+
+    detailBody.replaceChildren(list);
+    openOverlay(detailOverlay, button);
+  }
+
+  document.querySelectorAll('.org-chart__name').forEach(button => {
+    button.addEventListener('click', () => showPersonDetail(button));
   });
 
-  const galleryModal = document.getElementById('galleryModal');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalDesc = document.getElementById('modalDesc');
-  const modalTag = document.getElementById('modalTag');
-  const modalImage = document.getElementById('modalImage');
-  const modalImageOverlay = document.getElementById('modalImageOverlay');
-  const closeGalleryModal = document.getElementById('closeGalleryModal');
-  const closeGalleryModalAction = document.getElementById('closeGalleryModalAction');
-  let activeGalleryTrigger = null;
-
-  function restoreGalleryFocus() {
-    if (activeGalleryTrigger && typeof activeGalleryTrigger.focus === 'function') {
-      activeGalleryTrigger.focus();
-    }
-    activeGalleryTrigger = null;
-  }
-
-  function openModal(item) {
-    activeGalleryTrigger = document.activeElement;
-    modalTitle.textContent = item.dataset.title || '';
-    modalDesc.textContent = item.dataset.description || '';
-    modalTag.textContent = item.dataset.tag || 'ILUSTRASI KEGIATAN';
-
-    if (modalImage && modalImageOverlay) {
-      const imageSrc = item.dataset.image || '';
-      if (imageSrc) {
-        modalImage.src = imageSrc;
-        modalImage.alt = item.dataset.alt || item.dataset.title || '';
-        modalImage.classList.remove('hidden');
-        modalImageOverlay.classList.remove('hidden');
-      } else {
-        modalImage.removeAttribute('src');
-        modalImage.alt = '';
-        modalImage.classList.add('hidden');
-        modalImageOverlay.classList.add('hidden');
-      }
-    }
-
-    if (typeof galleryModal.showModal === 'function') {
-      if (!galleryModal.open) galleryModal.showModal();
-    } else {
-      galleryModal.setAttribute('open', '');
-    }
-    closeGalleryModal.focus();
-  }
-
-  function closeModal() {
-    if (typeof galleryModal.close === 'function') {
-      if (galleryModal.open) galleryModal.close();
-    } else {
-      galleryModal.removeAttribute('open');
-      restoreGalleryFocus();
-    }
-  }
-
-  if (modalImage && modalImageOverlay) {
-    modalImage.addEventListener('error', () => {
-      modalImage.classList.add('hidden');
-      modalImageOverlay.classList.add('hidden');
-    });
-  }
-
-  galleryItems.forEach(item => {
-    item.addEventListener('click', () => openModal(item));
-    item.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        item.click();
-      }
-    });
+  document.querySelectorAll('.schedule-grid-card').forEach(button => {
+    button.addEventListener('click', () => showScheduleDetail(button));
   });
 
-  galleryModal.addEventListener('close', restoreGalleryFocus);
-  closeGalleryModal.addEventListener('click', closeModal);
-  closeGalleryModalAction.addEventListener('click', closeModal);
-  galleryModal.addEventListener('click', event => {
-    if (event.target === galleryModal) closeModal();
+  closeDetailBtn?.addEventListener('click', () => closeOverlay(detailOverlay));
+
+  // 6. Members Overlay ("Anggota")
+  const membersOverlay = document.getElementById('membersOverlay');
+  const openMembersBtn = document.getElementById('openMembersBtn');
+  const closeMembersBtn = document.getElementById('closeMembersOverlay');
+
+  openMembersBtn?.addEventListener('click', () => openOverlay(membersOverlay, openMembersBtn));
+  closeMembersBtn?.addEventListener('click', () => closeOverlay(membersOverlay));
+
+  // Backdrop click & Escape key to close any open overlay
+  document.querySelectorAll('[data-close-overlay]').forEach(backdrop => {
+    backdrop.addEventListener('click', () => {
+      const targetId = backdrop.dataset.closeOverlay;
+      closeOverlay(document.getElementById(targetId));
+    });
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      if (galleryModal.hasAttribute('open') && typeof galleryModal.close !== 'function') {
-        closeModal();
-      }
-      if (!mobileMenu.classList.contains('hidden')) setMobileMenuOpen(false);
+    if (event.key === 'Escape' && activeOverlay) {
+      closeOverlay(activeOverlay);
     }
   });
 
-  const dayFilters = document.querySelectorAll('.day-filter');
-  const dayCards = document.querySelectorAll('.day-card');
-
-  dayFilters.forEach(button => {
-    button.addEventListener('click', () => {
-      dayFilters.forEach(filterButton => {
-        const isActive = filterButton === button;
-        filterButton.classList.toggle('active', isActive);
-        filterButton.setAttribute('aria-pressed', String(isActive));
-      });
-
-      dayCards.forEach(card => {
-        card.style.display = button.dataset.day === 'all' || card.dataset.day === button.dataset.day
-          ? 'block'
-          : 'none';
-      });
-    });
-  });
-
+  // 7. Emoji Quick Tags & Footer Year
   document.querySelectorAll('[data-emoji]').forEach(button => {
     button.addEventListener('click', () => {
       const textarea = document.getElementById('userMessage');
+      if (!textarea) return;
       const addition = ` ${button.dataset.emoji} `;
       if (textarea.value.length + addition.length > textarea.maxLength) {
         announce('Pesan sudah mencapai batas 400 karakter.');
@@ -235,21 +317,8 @@ export function initializeInteractions() {
     });
   });
 
-  document.getElementById('currentYear').textContent = String(new Date().getFullYear());
-
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('main section, footer').forEach(section => {
-      section.classList.add('reveal-on-scroll');
-      revealObserver.observe(section);
-    });
+  const currentYearEl = document.getElementById('currentYear');
+  if (currentYearEl) {
+    currentYearEl.textContent = String(new Date().getFullYear());
   }
 }

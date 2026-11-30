@@ -3,7 +3,7 @@
 <html class="scroll-smooth" lang="id"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta name="description" content="Kenali Kelas 10 RPL: cerita kelas, struktur pengurus, galeri kegiatan, jadwal pelajaran, dan papan komentar."/>
+<meta name="description" content="Kenali Kelas 10 RPL: cerita kelas, struktur pengurus, jadwal pelajaran, dan papan komentar."/>
 <meta name="theme-color" content="#0A2540"/>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%230284C7'/%3E%3Cstop offset='100%25' stop-color='%2338BDF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%23ffffff'%3E10%3C/text%3E%3C/svg%3E"/>
 <title>Kelas 10 RPL — Rekayasa Perangkat Lunak</title>
@@ -40,455 +40,323 @@
               navy: '#0A2540',
               deep: '#06182A',
             }
-          },
-          animation: {
-            'float': 'float 6s ease-in-out infinite',
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-8px)' },
-            }
           }
         }
       }
     }
   </script>
 </head>
-<body class="bg-slate-50 dark:bg-ocean-deep text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 tech-grid-pattern min-h-screen selection:bg-ocean-400 selection:text-white">
-<!-- NAVBAR -->
-<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-nav" id="navbar">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 py-3 flex items-center justify-between">
-<!-- Logo Brand -->
-<a class="flex items-center gap-3 group" href="#about" aria-label="Kembali ke beranda Kelas 10 RPL">
-<div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-ocean-600 via-ocean-500 to-ocean-400 flex items-center justify-center text-white shadow-lg shadow-ocean-500/25 group-hover:scale-105 transition-all duration-300">
-<i class="ph ph-terminal-window text-2xl" aria-hidden="true"></i>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-1.5">
-<span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-ocean-navy via-ocean-700 to-ocean-500 dark:from-white dark:via-ocean-300 dark:to-ocean-400 bg-clip-text text-transparent">
-              10 RPL
-            </span>
-<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-ocean-100 dark:bg-ocean-950/80 text-ocean-700 dark:text-ocean-300 font-semibold">RPL</span>
-</div>
-<span class="text-[10px] font-mono tracking-wider text-ocean-600 dark:text-ocean-400 uppercase -mt-0.5 font-semibold">
-            &lt;Software Engineering /&gt;
-          </span>
-</div>
-</a>
-<!-- Desktop Nav Items -->
-<nav class="hidden md:flex items-center gap-1 lg:gap-1.5" aria-label="Navigasi utama">
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900/50 transition" href="#about">Tentang Kami</a>
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900/50 transition" href="#struktur">Struktur</a>
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900/50 transition" href="#galeri">Galeri</a>
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900/50 transition" href="#jadwal">Jadwal Mapel</a>
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900/50 transition" href="#komentar">Papan Komentar</a>
+<body class="bg-slate-50 dark:bg-ocean-deep text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 tech-grid-pattern min-h-screen selection:bg-ocean-400 selection:text-white overflow-x-hidden">
+
+<!-- RIGHT-SIDE VERTICAL PILL NAVBAR (Hidden in Hero, appears from section 2 onwards) -->
+<nav aria-label="Navigasi bagian halaman" class="side-nav side-nav--hidden" id="sideNavbar">
+  <div class="side-nav__track">
+    <span class="side-nav__line" aria-hidden="true"></span>
+    <a class="side-nav__item is-active" href="#about" data-section="about" aria-label="Tentang Kami">
+      <span class="side-nav__label">Tentang Kami</span>
+      <span class="side-nav__pill" aria-hidden="true"></span>
+    </a>
+    <a class="side-nav__item" href="#struktur" data-section="struktur" aria-label="Struktur Organisasi">
+      <span class="side-nav__label">Struktur</span>
+      <span class="side-nav__pill" aria-hidden="true"></span>
+    </a>
+    <a class="side-nav__item" href="#jadwal" data-section="jadwal" aria-label="Jadwal Mapel">
+      <span class="side-nav__label">Jadwal Mapel</span>
+      <span class="side-nav__pill" aria-hidden="true"></span>
+    </a>
+    <a class="side-nav__item" href="#komentar" data-section="komentar" aria-label="Papan Komentar">
+      <span class="side-nav__label">Papan Komentar</span>
+      <span class="side-nav__pill" aria-hidden="true"></span>
+    </a>
+  </div>
+  <button type="button" aria-label="Ganti ke tema gelap" class="side-nav__theme" id="themeToggle" title="Ganti tema">
+    <i class="ph ph-moon text-base" id="themeIcon" aria-hidden="true"></i>
+  </button>
 </nav>
-<!-- Right Action & Dark Mode Toggle -->
-<div class="flex items-center gap-2.5">
-<button type="button" aria-label="Ganti ke tema gelap" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-ocean-900/80 hover:bg-slate-200 dark:hover:bg-ocean-800 text-slate-700 dark:text-ocean-300 flex items-center justify-center transition border border-slate-200 dark:border-ocean-700/50 shadow-sm" id="themeToggle">
-<i class="ph ph-moon text-lg" id="themeIcon" aria-hidden="true"></i>
-</button>
-<a class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-700 hover:to-ocean-600 text-white shadow-md shadow-ocean-500/25 transition hover:shadow-lg hover:-translate-y-0.5" href="#komentar">
-<i class="ph ph-chat-circle-dots text-base" aria-hidden="true"></i>
-<span>Kirim Menfess</span>
-</a>
-<!-- Mobile Menu Button -->
-<button type="button" aria-label="Buka menu navigasi" aria-controls="mobileMenu" aria-expanded="false" class="md:hidden w-11 h-11 rounded-xl bg-slate-100 dark:bg-ocean-900 text-slate-700 dark:text-ocean-300 flex items-center justify-center border border-slate-200 dark:border-ocean-700/50" id="mobileMenuBtn">
-<i class="ph ph-list text-xl" id="mobileMenuIcon" aria-hidden="true"></i>
-</button>
-</div>
-</div>
-<!-- Mobile Dropdown Menu -->
-<div class="hidden md:hidden px-4 pt-2 pb-5 space-y-1.5 border-t border-slate-200 dark:border-ocean-900/80 bg-white/95 dark:bg-ocean-deep/95 backdrop-blur-lg" id="mobileMenu">
-<a class="mobile-link block px-3 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-ocean-50 dark:hover:bg-ocean-900/60" href="#about">Tentang Kami</a>
-<a class="mobile-link block px-3 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-ocean-50 dark:hover:bg-ocean-900/60" href="#struktur">Struktur Kelas</a>
-<a class="mobile-link block px-3 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-ocean-50 dark:hover:bg-ocean-900/60" href="#galeri">Galeri</a>
-<a class="mobile-link block px-3 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-ocean-50 dark:hover:bg-ocean-900/60" href="#jadwal">Jadwal Mapel</a>
-<a class="mobile-link block px-3 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-ocean-50 dark:hover:bg-ocean-900/60" href="#komentar">Papan Komentar</a>
-</div>
-</header>
+
 <!-- MAIN CONTENT -->
-<main class="pt-20 lg:pt-22">
-<!-- LIVE STATUS BAR -->
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-1">
-<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-ocean-100/70 dark:bg-ocean-900/40 border border-ocean-200/80 dark:border-ocean-800/80 text-xs font-mono">
-<div class="flex items-center gap-2 text-ocean-800 dark:text-ocean-200">
-<span class="inline-flex h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-<span id="heroStatusBanner"><strong>RUANG KOLABORASI:</strong> Belajar, berkarya, dan bertumbuh bersama.</span>
-</div>
-<div class="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-[11px]">
-<span><i class="ph ph-code text-ocean-500" aria-hidden="true"></i> Status: <strong id="heroStatusReady">Siap belajar</strong></span>
-</div>
-</div>
-</div>
-<!-- HERO SECTION -->
-<section class="relative overflow-hidden pt-6 pb-12 lg:pt-8 lg:pb-16" id="about">
-<!-- Glow ambient background -->
-<div class="absolute -top-24 -left-24 w-80 h-80 bg-ocean-400/20 dark:bg-ocean-500/15 rounded-full blur-3xl pointer-events-none"></div>
-<div class="absolute top-1/2 -right-24 w-80 h-80 bg-ocean-600/15 dark:bg-ocean-400/10 rounded-full blur-3xl pointer-events-none"></div>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-<!-- Text Content -->
-<div class="lg:col-span-7 space-y-5">
-<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/70 border border-ocean-200 dark:border-ocean-700/60 text-ocean-800 dark:text-ocean-300 text-xs font-semibold tracking-wide shadow-sm">
-<span class="flex h-2 w-2 rounded-full bg-emerald-500"></span>
-<i class="ph ph-terminal text-sm" aria-hidden="true"></i>
-<span id="heroBadgeText">KELAS X • REKAYASA PERANGKAT LUNAK</span>
-</div>
-<h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.18]">
-<span id="heroTitlePrefix">Selamat Datang di</span> <br class="hidden sm:inline"/>
-<span class="bg-gradient-to-r from-ocean-600 via-ocean-500 to-sky-400 bg-clip-text text-transparent" id="heroTitleHighlight">Kelas 10 RPL</span>
-</h1>
-<p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal" id="heroSubtitle">
-              Satu kelas, banyak ide. Kami belajar merancang, membuat, dan merawat perangkat lunak—sambil saling mendukung di setiap prosesnya.
+<main>
+  <!-- HERO SECTION -->
+  <section class="hero-section relative overflow-hidden min-h-screen flex items-center py-14 sm:py-20" id="about">
+    <!-- Glow ambient background -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-ocean-400/15 dark:bg-ocean-500/15 rounded-full blur-3xl pointer-events-none" data-hero-depth="0.15"></div>
+    <div class="absolute bottom-0 -right-24 w-96 h-96 bg-ocean-600/10 dark:bg-ocean-400/10 rounded-full blur-3xl pointer-events-none" data-hero-depth="0.12"></div>
+
+    <div class="max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Column: Welcome & CTA (Animates in from left) -->
+        <div class="lg:col-span-6 space-y-6 hero-enter-left" id="heroLeftCol">
+          <div class="space-y-1" data-hero-depth="0.42">
+            <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-wide text-slate-900 dark:text-white uppercase" id="heroTitlePrefix">
+              WELCOME TO
             </p>
-<!-- Action Buttons -->
-<div class="flex flex-wrap items-center gap-3 pt-1">
-<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-700 hover:to-ocean-600 shadow-md shadow-ocean-500/25 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5" href="#jadwal">
-<i class="ph ph-calendar-check text-lg" aria-hidden="true"></i>
-<span>Lihat Jadwal</span>
-</a>
-<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-ocean-700 dark:text-ocean-200 bg-white dark:bg-ocean-900/60 hover:bg-slate-100 dark:hover:bg-ocean-800 border border-slate-200 dark:border-ocean-700/60 shadow-sm transition-all duration-200 hover:-translate-y-0.5" href="#struktur">
-<i class="ph ph-users text-lg" aria-hidden="true"></i>
-<span>Kenali Kami</span>
-</a>
-</div>
-<!-- Cerita tentang kebersamaan kelas -->
-<div class="p-4 rounded-2xl glass-card border border-ocean-200/80 dark:border-ocean-800/80 shadow-sm">
-<div class="flex items-center gap-2 mb-2 pb-2 border-b border-slate-200/60 dark:border-ocean-800/60">
-<span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs font-bold font-mono">!</span>
-<h2 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Tentang kelas kami</h2>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-600 dark:text-slate-300" id="heroValuesGrid"></div>
-</div>
-</div>
-<!-- Hero Graphic: INTERACTIVE MINI TERMINAL CLI -->
-<div class="lg:col-span-5 space-y-4">
-<!-- Terminal CLI Nyata & Interaktif -->
-<div class="rounded-2xl overflow-hidden glass-card shadow-xl border border-ocean-200/80 dark:border-ocean-700/60 font-mono text-xs">
-<!-- Window top bar -->
-<div class="px-4 py-2.5 bg-slate-100/90 dark:bg-ocean-950/90 border-b border-slate-200 dark:border-ocean-800 flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-3 h-3 rounded-full bg-rose-500/90"></div>
-<div class="w-3 h-3 rounded-full bg-amber-500/90"></div>
-<div class="w-3 h-3 rounded-full bg-emerald-500/90"></div>
-<span class="ml-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">bash — kelas10rpl:~</span>
-</div>
-<span class="text-[10px] text-ocean-600 dark:text-ocean-400 bg-ocean-100 dark:bg-ocean-900/80 px-2 py-0.5 rounded font-mono">interaktif</span>
-</div>
-<!-- Terminal Body Output -->
-<div class="p-4 h-56 overflow-y-auto space-y-2 bg-slate-900 text-slate-200 text-xs font-mono leading-relaxed" id="terminalScreen">
-<div>
-<span class="text-emerald-400">rpl10@kelas</span>:<span class="text-ocean-400">~</span>$ neofetch --class
-                </div>
-<div class="text-slate-300 pl-2 border-l-2 border-ocean-500 text-[11px] space-y-0.5">
-<p><span class="text-ocean-300">Kelas:</span> X RPL (Rekayasa Perangkat Lunak)</p>
-<p><span class="text-ocean-300">Wali Kelas:</span> <span id="terminalAdvisorName">Nama Wali Kelas</span></p>
-<p><span class="text-ocean-300">Fokus:</span> Belajar teknologi dan berkarya</p>
-<p><span class="text-ocean-300">Nilai:</span> Kolaborasi, kreativitas, tanggung jawab</p>
-</div>
-<div id="cliDynamicLogs"></div>
-<div class="flex items-center gap-1 text-slate-200 pt-1">
-<span class="text-emerald-400">siswa@10rpl</span>:<span class="text-ocean-400">~</span>$ 
-                  <span class="text-amber-300" id="terminalCurrentInput">npm run curhat</span>
-<span class="w-2 h-4 bg-ocean-400 inline-block cursor-blink"></span>
-</div>
-</div>
-<!-- Terminal Quick Command Bar -->
-<div class="p-2.5 bg-slate-800 border-t border-slate-700/80">
-<div class="text-[10px] text-slate-400 mb-1.5 uppercase font-semibold">Klik Command Cepat:</div>
-<div class="flex flex-wrap gap-1.5">
-<button type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-ocean-600 text-slate-200 text-[11px] font-mono transition" data-command="npm run curhat">
-                    curhat.sh
-                  </button>
-<button type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-ocean-600 text-slate-200 text-[11px] font-mono transition" data-command="cat rules.txt">
-                    rules.txt
-                  </button>
-<button type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-ocean-600 text-slate-200 text-[11px] font-mono transition" data-command="ping lab_pc3">
-                    ping lab_pc3
-                  </button>
-<button type="button" class="px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 text-[11px] font-mono transition" data-command="clear">
-                    clear
-                  </button>
-</div>
-</div>
-</div>
-<!-- Statistik kelas -->
-<div class="grid grid-cols-3 gap-2.5" id="heroStatsGrid"></div>
-</div>
-</div>
-</div>
-</section>
-<!-- STRUKTUR KELAS SECTION -->
-<section class="py-12 sm:py-16 bg-slate-100/60 dark:bg-ocean-950/40 relative" id="struktur">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<!-- Section Header -->
-<div class="text-center max-w-2xl mx-auto mb-10">
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
-<i class="ph ph-crown text-sm" aria-hidden="true"></i>
-            Pengurus Kelas
+            <h1 class="text-6xl sm:text-7xl lg:text-[5.5rem] font-black tracking-tight text-slate-950 dark:text-white leading-[0.95]" id="heroTitleHighlight">
+              X RPL
+            </h1>
           </div>
-<h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Struktur Organisasi Kelas 10 RPL
-          </h2>
-<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">
-            Wali kelas, pengurus inti, dan koordinator kelas.
+          <p class="text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed max-w-md font-medium" id="heroSubtitle" data-hero-depth="0.30">
+            Belajar bikin software, nyari bug, dan ngerjain proyek bareng
           </p>
-</div>
-<!-- 1. Wali Kelas (Top Tier Highlight) -->
-<div class="reference-board org-chart">
-<div id="strukturAdvisorContainer"></div>
-<div class="org-chart__connector" aria-hidden="true"></div>
-<div id="strukturCoreGrid"></div>
-<div class="org-chart__connector" aria-hidden="true"></div>
-<div id="strukturCoordinatorGrid"></div>
-</div>
-</div>
-</section>
-<!-- GALERI KEGIATAN SECTION -->
-<section class="py-12 sm:py-16 relative" id="galeri">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<!-- Header & Filter Tabs -->
-<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-<div>
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
-<i class="ph ph-camera text-sm" aria-hidden="true"></i>
-              Cerita &amp; Kebersamaan
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-1" data-hero-depth="0.18">
+            <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-700 hover:to-ocean-600 shadow-md shadow-ocean-500/25 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5" href="#jadwal">
+              <i class="ph ph-calendar-check text-lg" aria-hidden="true"></i>
+              <span>Lihat Jadwal</span>
+            </a>
+            <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-ocean-700 dark:text-ocean-200 bg-white dark:bg-ocean-900/60 hover:bg-slate-100 dark:hover:bg-ocean-800 border border-slate-200 dark:border-ocean-700/60 shadow-sm transition-all duration-200 hover:-translate-y-0.5" href="#struktur">
+              <i class="ph ph-users text-lg" aria-hidden="true"></i>
+              <span>Kenali Kami</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Stats Cards & Tentang Kelas Kami (Animates in from right) -->
+        <div class="lg:col-span-6 space-y-3.5 hero-enter-right" id="heroRightCol">
+          <!-- Top Stat Card: 36 Siswa Kelas -->
+          <div id="heroTopStatCard" data-hero-depth="0.38"></div>
+          <!-- Middle 2-Column Stat Cards: 4 Mapel Produktif & 2026/2027 Tahun Ajaran -->
+          <div class="grid grid-cols-2 gap-3.5" id="heroStatsGrid" data-hero-depth="0.26"></div>
+          <!-- Bottom Card: Tentang Kelas Kami -->
+          <div class="p-4 sm:p-5 rounded-2xl glass-card border border-ocean-200/80 dark:border-ocean-800/80 shadow-sm" data-hero-depth="0.15">
+            <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-slate-200/60 dark:border-ocean-800/60">
+              <span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs font-bold font-mono">!</span>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Tentang Kelas Kami</h2>
             </div>
-<h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Galeri Kegiatan Kelas
-            </h2>
-<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Dokumentasi ilustrasi kegiatan kelas 10 RPL. Ganti gambar atau keterangan melalui data profil kelas.
-            </p>
-</div>
-<!-- Category Filter Buttons -->
-<div class="flex flex-wrap gap-1.5" id="galleryFilterButtons">
-<button type="button" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-ocean-600 text-white shadow-sm transition" data-filter="all" aria-pressed="true">
-              Semua Momen
-            </button>
-<button type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-ocean-900/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ocean-800 hover:border-ocean-400 transition" data-filter="lab" aria-pressed="false">
-              Drama Lab
-            </button>
-<button type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-ocean-900/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ocean-800 hover:border-ocean-400 transition" data-filter="event" aria-pressed="false">
-              Lomba &amp; Kerusuhan
-            </button>
-<button type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-ocean-900/60 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-ocean-800 hover:border-ocean-400 transition" data-filter="outdoor" aria-pressed="false">
-              Tour &amp; Bolos Positif
-            </button>
-</div>
-</div>
-<!-- Gallery Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="galleryGrid"></div>
-</div>
-</section>
-<!-- JADWAL MAPEL SECTION -->
-<section class="py-12 sm:py-16 bg-slate-100/60 dark:bg-ocean-950/40 relative" id="jadwal">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<!-- Header -->
-<div class="text-center max-w-2xl mx-auto mb-8">
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
-<i class="ph ph-clock text-sm" aria-hidden="true"></i>
-            Jadwal Kelas
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-600 dark:text-slate-300" id="heroValuesGrid"></div>
           </div>
-<h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Jadwal Mapel
-          </h2>
-<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Contoh jadwal; sesuaikan dengan jadwal resmi kelas.
-          </p>
-</div>
-<div class="reference-board schedule-board">
-<!-- Filter Hari (Semua, Senin, Selasa, Rabu, Kamis, Jumat) -->
-<div class="schedule-filters" role="group" aria-label="Filter jadwal berdasarkan hari">
-<button type="button" class="day-filter active" data-day="all" aria-pressed="true">
-            Semua Hari
-          </button>
-<button type="button" class="day-filter" data-day="senin" aria-pressed="false">
-            Senin
-          </button>
-<button type="button" class="day-filter" data-day="selasa" aria-pressed="false">
-            Selasa
-          </button>
-<button type="button" class="day-filter" data-day="rabu" aria-pressed="false">
-            Rabu
-          </button>
-<button type="button" class="day-filter" data-day="kamis" aria-pressed="false">
-            Kamis
-          </button>
-<button type="button" class="day-filter" data-day="jumat" aria-pressed="false">
-            Jumat
-          </button>
-</div>
-<!-- Schedule Cards Container -->
-<div id="scheduleContainer"></div>
-</div>
-</div>
-</section>
-<!-- PAPAN KOMENTAR & MENFESS (Spontan, Riil, + Emoji Reaction Quick Tags) -->
-<section class="py-12 sm:py-16 relative" id="komentar">
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-<!-- Header -->
-<div class="text-center max-w-xl mx-auto mb-8">
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
-<i class="ph ph-chat-teardrop-dots text-sm" aria-hidden="true"></i>
-            Menfess &amp; Curhat Box
-          </div>
-<h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Papan Komentar &amp; Menfess 10 RPL
-          </h2>
-<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Kirim pesan, kesan, atau semangat untuk teman sekelas. Nama boleh dikosongkan.
-          </p>
-</div>
-<!-- Form Card -->
-<div class="p-5 sm:p-7 rounded-2xl glass-card border border-ocean-300/40 dark:border-ocean-700/50 shadow-xl mb-10">
-<form class="space-y-4" id="commentForm">
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-<!-- Input Nama -->
-<div>
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" for="userName">
-                  Nama / Samaran <span class="text-slate-400 font-normal lowercase">(kosongin = anonim)</span>
-</label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-<i class="ph ph-mask-happy text-base" aria-hidden="true"></i>
-</span>
-<input class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition" id="userName" maxlength="40" placeholder="Nama atau samaran" type="text" autocomplete="nickname"/>
-</div>
-</div>
-<!-- Pilih Kategori -->
-<div>
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" for="userCategory">
-                  Kategori
-                </label>
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-<i class="ph ph-tag text-base" aria-hidden="true"></i>
-</span>
-<select class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition appearance-none cursor-pointer" id="userCategory">
-<option value="Menfess">💌 Menfess Rahasia</option>
-<option value="Pesan">💬 Pesan &amp; Curhat Kelas</option>
-<option value="Kesan">⭐ Kesan / Motivasi Guru</option>
-</select>
-<span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
-<i class="ph ph-caret-down text-sm" aria-hidden="true"></i>
-</span>
-</div>
-</div>
-</div>
-<!-- Quick Emoji Tag Bar -->
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300" for="userMessage">
-                  Isi Pesan / Menfess <span class="text-rose-500">*</span>
-</label>
-<!-- Quick reactions -->
-<div class="flex items-center gap-1 text-xs">
-<span class="text-[10px] text-slate-400 mr-1 hidden sm:inline">Tambah Reaksi:</span>
-<button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="💀" type="button">💀</button>
-<button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="🔥" type="button">🔥</button>
-<button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="💻" type="button">💻</button>
-<button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="☕" type="button">☕</button>
-<button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="😭" type="button">😭</button>
-</div>
-</div>
-<textarea aria-describedby="messageHelp messageCount" class="w-full p-3 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition leading-relaxed" id="userMessage" maxlength="400" placeholder="Tulis pesanmu di sini..." required="" rows="3"></textarea>
-<div class="mt-1 flex items-start justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-<span id="messageHelp">Maksimal 400 karakter. Komentar tampil untuk semua pengunjung.</span>
-<span id="messageCount" aria-live="polite" class="shrink-0 font-mono">0/400</span>
-</div>
-</div>
-<!-- Submit Button & Feedback -->
-<div class="flex items-center justify-between pt-1">
-<span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
-<i class="ph ph-cloud-check text-ocean-500" aria-hidden="true"></i> Tersimpan di Firebase
-              </span>
-<button class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-700 hover:to-ocean-600 shadow-md shadow-ocean-500/25 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5" type="submit">
-<i class="ph ph-paper-plane-tilt text-base" aria-hidden="true"></i>
-<span>Tancap Kirim!</span>
-</button>
-</div>
-</form>
-</div>
-<!-- Real-time Comments List -->
-<div class="space-y-3.5">
-<div class="flex items-center justify-between px-1">
-<h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-<i class="ph ph-chats text-ocean-500 text-lg" aria-hidden="true"></i>
-              Papan Komentar (<span id="commentCount">0</span>)
-            </h3>
-<span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">TAMPIL PUBLIK</span>
-</div>
-<p class="text-xs text-ocean-700 dark:text-ocean-300" id="commentStatus" role="status" aria-live="polite"></p>
-<div class="space-y-3" id="commentsContainer" aria-live="polite">
-<!-- Komentar akan dimuat secara dinamis via JS -->
-</div>
-</div>
-</div>
-</section>
-</main>
-<!-- FOOTER -->
-<footer class="mt-12 border-t border-slate-200 dark:border-ocean-900/80 bg-white/70 dark:bg-ocean-deep/90 backdrop-blur-md">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<div class="flex flex-col md:flex-row items-center justify-between gap-5">
-<!-- Left: Brand & Tagline -->
-<div class="flex flex-col items-center md:items-start text-center md:text-left">
-<div class="flex items-center gap-2 mb-1">
-<div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-ocean-600 to-ocean-400 flex items-center justify-center text-white text-sm">
-<i class="ph ph-code" aria-hidden="true"></i>
-</div>
-<span class="text-base font-black tracking-tight text-slate-900 dark:text-white">
-              Kelas 10 RPL • Software Engineering
-            </span>
-</div>
-<p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-            Belajar bersama, bertumbuh bersama, dan berkarya lewat teknologi.
-          </p>
-</div>
-<!-- Center / Social Links -->
-<div class="flex flex-col items-center gap-1">
-<div class="flex items-center gap-2.5" id="footerSocialLinks"></div>
-<p class="text-[10px] text-slate-400 text-center">Ganti tautan dengan akun resmi kelas.</p>
-</div>
-<!-- Right: Copyright -->
-<div class="text-center md:text-right">
-<p class="text-xs font-mono text-slate-500 dark:text-slate-400">
-            © <span id="currentYear"></span> Dibuat oleh Kelas 10 RPL
-          </p>
-<p class="text-[11px] text-slate-400 mt-0.5">
-            Rekayasa Perangkat Lunak
-          </p>
-</div>
-</div>
-</div>
-</footer>
-<!-- MODAL POPUP FOR GALLERY -->
-<dialog aria-describedby="modalDesc" aria-labelledby="modalTitle" class="p-0 bg-transparent border-0 max-w-lg w-[calc(100%-2rem)] m-auto rounded-2xl shadow-2xl" id="galleryModal">
-<div class="bg-white dark:bg-ocean-900 w-full rounded-2xl overflow-hidden border border-ocean-200 dark:border-ocean-700 p-5 relative">
-<button aria-label="Tutup dialog galeri" class="absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-slate-100/95 dark:bg-ocean-800/95 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-ocean-700 transition shadow-sm" id="closeGalleryModal" type="button">
-<i class="ph ph-x text-base" aria-hidden="true"></i>
-</button>
-<div class="w-full h-44 rounded-xl bg-gradient-to-tr from-ocean-800 to-ocean-600 flex flex-col items-center justify-center text-white mb-3.5 p-4 text-center relative overflow-hidden" id="modalVisualBox">
-<img alt="" class="hidden absolute inset-0 w-full h-full object-cover" id="modalImage" src=""/>
-<div class="hidden absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-slate-950/20" id="modalImageOverlay"></div>
-<i class="relative z-10 ph ph-camera-rotate text-4xl mb-1 text-ocean-200" aria-hidden="true"></i>
-<span class="relative z-10 text-xs font-mono text-ocean-100 bg-ocean-950/75 px-2.5 py-0.5 rounded-full border border-ocean-400/40" id="modalTag">#DokumentasiAsli10RPL</span>
-</div>
-<h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white pr-10" id="modalTitle">Judul Kegiatan</h3>
-<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed bg-slate-50 dark:bg-ocean-950/60 p-3 rounded-xl border border-slate-200/60 dark:border-ocean-800" id="modalDesc">
-          Deskripsi kegiatan yang dipilih.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRUKTUR KELAS SECTION -->
+  <section class="py-16 sm:py-24 bg-slate-100/60 dark:bg-ocean-950/40 relative depth-section" id="struktur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-10 depth-layer" data-depth-speed="1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
+          <i class="ph ph-crown text-sm" aria-hidden="true"></i>
+          Pengurus Kelas
+        </div>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Struktur Organisasi Kelas 10 RPL
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">
+          Wali kelas, pengurus inti, dan koordinator kelas. Klik nama untuk melihat detail tugas.
         </p>
-<div class="mt-4 flex items-center justify-between gap-2">
-<span class="text-[11px] text-slate-400 font-mono">Arsip dokumentasi Kelas 10 RPL</span>
-<button class="px-4 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-xs transition" id="closeGalleryModalAction" type="button">
-            Tutup Dialog
-          </button>
+      </div>
+
+      <!-- Org Chart Board -->
+      <div class="reference-board org-chart depth-layer" data-depth-speed="2">
+        <div id="strukturAdvisorContainer"></div>
+        <div class="org-chart__connector" aria-hidden="true"></div>
+        <div id="strukturCoreGrid"></div>
+        <div class="org-chart__connector" aria-hidden="true"></div>
+        <div id="strukturCoordinatorGrid"></div>
+      </div>
+
+      <!-- Anggota Pill Button -->
+      <div class="mt-6 flex justify-center depth-layer" data-depth-speed="3">
+        <button type="button" id="openMembersBtn" class="px-10 py-3 rounded-full bg-slate-300/90 hover:bg-slate-400/90 dark:bg-ocean-800/90 dark:hover:bg-ocean-700 text-slate-800 dark:text-white font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+          Anggota
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- JADWAL MAPEL SECTION -->
+  <section class="py-16 sm:py-24 relative depth-section" id="jadwal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center max-w-2xl mx-auto mb-10 depth-layer" data-depth-speed="1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
+          <i class="ph ph-clock text-sm" aria-hidden="true"></i>
+          Jadwal Kelas
+        </div>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Jadwal Mapel
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+          Contoh jadwal; sesuaikan dengan jadwal resmi kelas. Klik kartu hari untuk info lengkap.
+        </p>
+      </div>
+
+      <!-- 3-Column Schedule Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 depth-layer" data-depth-speed="2" id="scheduleContainer"></div>
+    </div>
+  </section>
+
+  <!-- PAPAN KOMENTAR & MENFESS (Spontan, Riil, + Emoji Reaction Quick Tags) -->
+  <section class="py-16 sm:py-24 bg-slate-100/60 dark:bg-ocean-950/40 relative depth-section" id="komentar">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center max-w-xl mx-auto mb-8 depth-layer" data-depth-speed="1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-2">
+          <i class="ph ph-chat-teardrop-dots text-sm" aria-hidden="true"></i>
+          Menfess &amp; Curhat Box
+        </div>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Papan Komentar &amp; Menfess 10 RPL
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+          Kirim pesan, kesan, atau semangat untuk teman sekelas. Nama boleh dikosongkan.
+        </p>
+      </div>
+      <!-- Form Card -->
+      <div class="p-5 sm:p-7 rounded-2xl glass-card border border-ocean-300/40 dark:border-ocean-700/50 shadow-xl mb-10 depth-layer" data-depth-speed="2">
+        <form class="space-y-4" id="commentForm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Input Nama -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" for="userName">
+                Nama / Samaran <span class="text-slate-400 font-normal lowercase">(kosongin = anonim)</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="ph ph-mask-happy text-base" aria-hidden="true"></i>
+                </span>
+                <input class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition" id="userName" maxlength="40" placeholder="Nama atau samaran" type="text" autocomplete="nickname"/>
+              </div>
+            </div>
+            <!-- Pilih Kategori -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" for="userCategory">
+                Kategori
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="ph ph-tag text-base" aria-hidden="true"></i>
+                </span>
+                <select class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition appearance-none cursor-pointer" id="userCategory">
+                  <option value="Menfess">💌 Menfess Rahasia</option>
+                  <option value="Pesan">💬 Pesan &amp; Curhat Kelas</option>
+                  <option value="Kesan">⭐ Kesan / Motivasi Guru</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i class="ph ph-caret-down text-sm" aria-hidden="true"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Quick Emoji Tag Bar -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300" for="userMessage">
+                Isi Pesan / Menfess <span class="text-rose-500">*</span>
+              </label>
+              <!-- Quick reactions -->
+              <div class="flex items-center gap-1 text-xs">
+                <span class="text-[10px] text-slate-400 mr-1 hidden sm:inline">Tambah Reaksi:</span>
+                <button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="💀" type="button">💀</button>
+                <button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="🔥" type="button">🔥</button>
+                <button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="💻" type="button">💻</button>
+                <button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="☕" type="button">☕</button>
+                <button class="px-2 py-0.5 rounded bg-slate-100 dark:bg-ocean-800 hover:scale-110 transition" data-emoji="😭" type="button">😭</button>
+              </div>
+            </div>
+            <textarea aria-describedby="messageHelp messageCount" class="w-full p-3 rounded-xl bg-white dark:bg-ocean-900/80 border border-slate-200 dark:border-ocean-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 transition leading-relaxed" id="userMessage" maxlength="400" placeholder="Tulis pesanmu di sini..." required="" rows="3"></textarea>
+            <div class="mt-1 flex items-start justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span id="messageHelp">Maksimal 400 karakter. Komentar tampil untuk semua pengunjung.</span>
+              <span id="messageCount" aria-live="polite" class="shrink-0 font-mono">0/400</span>
+            </div>
+          </div>
+          <!-- Submit Button & Feedback -->
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
+              <i class="ph ph-cloud-check text-ocean-500" aria-hidden="true"></i> Tersimpan di Firebase
+            </span>
+            <button class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-ocean-600 to-ocean-500 hover:from-ocean-700 hover:to-ocean-600 shadow-md shadow-ocean-500/25 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5" type="submit">
+              <i class="ph ph-paper-plane-tilt text-base" aria-hidden="true"></i>
+              <span>Tancap Kirim!</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <!-- Real-time Comments List -->
+      <div class="space-y-3.5 depth-layer" data-depth-speed="3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="ph ph-chats text-ocean-500 text-lg" aria-hidden="true"></i>
+            Papan Komentar (<span id="commentCount">0</span>)
+          </h3>
+          <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">TAMPIL PUBLIK</span>
+        </div>
+        <p class="text-xs text-ocean-700 dark:text-ocean-300" id="commentStatus" role="status" aria-live="polite"></p>
+        <div class="space-y-3" id="commentsContainer" aria-live="polite">
+          <!-- Komentar akan dimuat secara dinamis via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-slate-200 dark:border-ocean-900/80 bg-white/70 dark:bg-ocean-deep/90 backdrop-blur-md depth-section">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 depth-layer" data-depth-speed="1">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+      <!-- Left: Brand & Tagline -->
+      <div class="flex flex-col items-center md:items-start text-center md:text-left">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-ocean-600 to-ocean-400 flex items-center justify-center text-white text-sm">
+            <i class="ph ph-code" aria-hidden="true"></i>
+          </div>
+          <span class="text-base font-black tracking-tight text-slate-900 dark:text-white">
+            Kelas 10 RPL • Software Engineering
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          Belajar bersama, bertumbuh bersama, dan berkarya lewat teknologi.
+        </p>
+      </div>
+      <!-- Center / Social Links -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="flex items-center gap-2.5" id="footerSocialLinks"></div>
+        <p class="text-[10px] text-slate-400 text-center">Ganti tautan dengan akun resmi kelas.</p>
+      </div>
+      <!-- Right: Copyright -->
+      <div class="text-center md:text-right">
+        <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
+          © <span id="currentYear"></span> Dibuat oleh Kelas 10 RPL
+        </p>
+        <p class="text-[11px] text-slate-400 mt-0.5">
+          Rekayasa Perangkat Lunak
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- DETAIL OVERLAY (For Struktur Person Info & Jadwal Day Details — bottom-to-top depth animation) -->
+<div aria-hidden="true" aria-labelledby="detailOverlayTitle" aria-modal="true" class="depth-overlay" id="detailOverlay" role="dialog">
+  <div class="depth-overlay__backdrop" data-close-overlay="detailOverlay"></div>
+  <div class="depth-overlay__panel">
+    <button aria-label="Tutup detail" class="depth-overlay__close" id="closeDetailOverlay" type="button">
+      <i class="ph ph-x text-lg" aria-hidden="true"></i>
+    </button>
+    <div id="detailOverlayBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ocean-100 dark:bg-ocean-900/80 text-ocean-700 dark:text-ocean-300 text-xs font-bold uppercase tracking-wider mb-3"></div>
+    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="detailOverlayTitle"></h3>
+    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1" id="detailOverlaySubtitle"></p>
+    <div class="mt-5" id="detailOverlayBody"></div>
+  </div>
 </div>
+
+<!-- MEMBERS OVERLAY (For "Anggota" button — bottom-to-top backdrop showing ONLY member names) -->
+<div aria-hidden="true" aria-labelledby="membersOverlayTitle" aria-modal="true" class="depth-overlay depth-overlay--members" id="membersOverlay" role="dialog">
+  <div class="depth-overlay__backdrop" data-close-overlay="membersOverlay"></div>
+  <div class="depth-overlay__panel depth-overlay__panel--members">
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-[11px] font-mono uppercase tracking-widest text-ocean-400">Kelas X RPL</span>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-white" id="membersOverlayTitle">Daftar Anggota Kelas</h3>
+      </div>
+      <button aria-label="Tutup daftar anggota" class="depth-overlay__close depth-overlay__close--dark" id="closeMembersOverlay" type="button">
+        <i class="ph ph-x text-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[60vh] overflow-y-auto pr-1" id="membersList"></ul>
+  </div>
 </div>
-</dialog>
-<!-- SCRIPT LOGIC (Firebase Realtime Database, tema, filter, modal) -->
+
+<!-- SCRIPT LOGIC -->
 <script type="module" src="/src/main.js"></script>
 </body></html>

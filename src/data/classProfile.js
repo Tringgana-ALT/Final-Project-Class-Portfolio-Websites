@@ -436,3 +436,8 @@ export const scheduleDays = [
     ],
   },
 ];
+
+export const classMembers = Array.from({ length: 36 }, (_, index) => {
+  const num = String(index + 1).padStart(2, '0');
+  return `Anggota Kelas ${num}`;
+});
