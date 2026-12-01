@@ -34,12 +34,12 @@ async function loadEsmModule(relativePath) {
   return import(`data:text/javascript;base64,${encoded}`);
 }
 
-const { classMeta, galleryItems, leadership, scheduleDays } = await loadEsmModule(
+const { classMeta, classMembers, galleryItems, leadership, scheduleDays } = await loadEsmModule(
   'src/data/classProfile.js',
 );
 
 const VALID_GALLERY_CATEGORIES = new Set(['lab', 'event', 'outdoor']);
-const EXPECTED_DAY_KEYS = ['senin', 'selasa', 'rabu', 'kamis', 'jumat'];
+const EXPECTED_DAY_KEYS = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
 
 const errors = [];
 const verifiedImages = new Set();
@@ -53,24 +53,6 @@ function fail(context, message) {
 function assertNonEmptyString(obj, field, context) {
   if (!obj || typeof obj[field] !== 'string' || obj[field].trim().length === 0) {
     fail(context, `Field "${field}" harus berupa string non-kosong.`);
-    return false;
-  }
-  return true;
-}
-
-/** Check whether value is a string (empty allowed). */
-function assertString(obj, field, context) {
-  if (!obj || typeof obj[field] !== 'string') {
-    fail(context, `Field "${field}" harus berupa string.`);
-    return false;
-  }
-  return true;
-}
-
-/** Check whether value is a boolean. */
-function assertBoolean(obj, field, context) {
-  if (!obj || typeof obj[field] !== 'boolean') {
-    fail(context, `Field "${field}" harus berupa boolean.`);
     return false;
   }
   return true;
@@ -143,17 +125,11 @@ function validateClassMeta() {
     'titlePrefix',
     'titleHighlight',
     'subtitle',
-    'statusBanner',
-    'statusReady',
-    'homeroomTeacher',
     'academicYear',
   ].forEach((field) => assertNonEmptyString(classMeta, field, ctx));
 
-  assertPositiveInt(classMeta, 'studentCount', ctx);
-  assertPositiveInt(classMeta, 'productiveSubjectsCount', ctx);
-
-  if (!Array.isArray(classMeta.values) || classMeta.values.length === 0) {
-    fail(ctx, 'Field "values" harus berupa array non-kosong.');
+  if (!Array.isArray(classMeta.values)) {
+    fail(ctx, 'Field "values" harus berupa array.');
   } else {
     classMeta.values.forEach((item, index) => {
       assertNonEmptyString(item, 'label', `${ctx}.values[${index}]`);
@@ -161,8 +137,8 @@ function validateClassMeta() {
     });
   }
 
-  if (!Array.isArray(classMeta.socials) || classMeta.socials.length === 0) {
-    fail(ctx, 'Field "socials" harus berupa array non-kosong.');
+  if (!Array.isArray(classMeta.socials)) {
+    fail(ctx, 'Field "socials" harus berupa array.');
   } else {
     classMeta.socials.forEach((item, index) => {
       const itemCtx = `${ctx}.socials[${index}]`;
@@ -181,28 +157,26 @@ function validateLeadership() {
     return;
   }
 
-  if (!leadership.advisor || typeof leadership.advisor !== 'object') {
-    fail(ctx, 'Field "advisor" harus berupa objek.');
-  } else {
-    ['badge', 'name', 'role', 'bio'].forEach((field) =>
+  if (leadership.advisor && typeof leadership.advisor === 'object') {
+    ['badge', 'name', 'role'].forEach((field) =>
       assertNonEmptyString(leadership.advisor, field, `${ctx}.advisor`),
     );
   }
 
-  if (!Array.isArray(leadership.core) || leadership.core.length === 0) {
-    fail(ctx, 'Field "core" harus berupa array non-kosong.');
+  if (!Array.isArray(leadership.core)) {
+    fail(ctx, 'Field "core" harus berupa array.');
   } else {
     leadership.core.forEach((member, index) => {
       const mCtx = `${ctx}.core[${index}]`;
-      ['role', 'name', 'description', 'iconClass', 'badgeClass', 'iconBoxClass'].forEach((field) =>
+      ['role', 'name'].forEach((field) =>
         assertNonEmptyString(member, field, mCtx),
       );
       assertPositiveInt(member, 'tier', mCtx);
     });
   }
 
-  if (!Array.isArray(leadership.coordinators) || leadership.coordinators.length === 0) {
-    fail(ctx, 'Field "coordinators" harus berupa array non-kosong.');
+  if (!Array.isArray(leadership.coordinators)) {
+    fail(ctx, 'Field "coordinators" harus berupa array.');
   } else {
     leadership.coordinators.forEach((member, index) => {
       const mCtx = `${ctx}.coordinators[${index}]`;
@@ -216,8 +190,8 @@ function validateLeadership() {
 /** Validate `galleryItems` entries and image assets. */
 function validateGalleryItems() {
   const ctx = 'galleryItems';
-  if (!Array.isArray(galleryItems) || galleryItems.length === 0) {
-    fail(ctx, 'galleryItems harus berupa array non-kosong.');
+  if (!Array.isArray(galleryItems)) {
+    fail(ctx, 'galleryItems harus berupa array.');
     return;
   }
 
@@ -254,22 +228,23 @@ function validateGalleryItems() {
   });
 }
 
-/** Validate `scheduleDays` from Senin to Jumat. */
+/** Validate `scheduleDays` from Senin to Sabtu. */
 function validateScheduleDays() {
   const ctx = 'scheduleDays';
-  if (!Array.isArray(scheduleDays) || scheduleDays.length === 0) {
-    fail(ctx, 'scheduleDays harus berupa array non-kosong.');
+  if (!Array.isArray(scheduleDays)) {
+    fail(ctx, 'scheduleDays harus berupa array.');
     return;
   }
+
+  if (scheduleDays.length === 0) return;
 
   const seenDays = new Set();
   scheduleDays.forEach((day, index) => {
     const dayCtx = `${ctx}[${index}]`;
-    ['dayKey', 'dayName', 'hoursLabel', 'hoursClass'].forEach((field) =>
+    ['dayKey', 'dayName'].forEach((field) =>
       assertNonEmptyString(day, field, dayCtx),
     );
     assertPositiveInt(day, 'dayNumber', dayCtx);
-    assertBoolean(day, 'isEarlyDismissal', dayCtx);
 
     if (typeof day.dayKey === 'string') {
       if (seenDays.has(day.dayKey)) {
@@ -285,19 +260,39 @@ function validateScheduleDays() {
 
     day.subjects.forEach((subject, subIndex) => {
       const subCtx = `${dayCtx}.subjects[${subIndex}]`;
-      ['name', 'teacher', 'time'].forEach((field) => assertNonEmptyString(subject, field, subCtx));
-      ['badgeText', 'note', 'noteTone', 'noteIconClass'].forEach((field) =>
-        assertString(subject, field, subCtx),
-      );
-      assertBoolean(subject, 'isProductive', subCtx);
-      assertBoolean(subject, 'isCleaning', subCtx);
+      ['name', 'time'].forEach((field) => assertNonEmptyString(subject, field, subCtx));
     });
   });
 
-  EXPECTED_DAY_KEYS.forEach((dayKey) => {
-    if (!seenDays.has(dayKey)) {
-      fail(ctx, `Hari "${dayKey}" wajib ada di scheduleDays.`);
+  if (scheduleDays.length > 0) {
+    EXPECTED_DAY_KEYS.forEach((dayKey) => {
+      if (!seenDays.has(dayKey)) {
+        fail(ctx, `Hari "${dayKey}" wajib ada di scheduleDays.`);
+      }
+    });
+  }
+}
+
+/** Validate the displayed roster without implying a class-size total. */
+function validateClassMembers() {
+  const ctx = 'classMembers';
+  if (!Array.isArray(classMembers)) {
+    fail(ctx, 'classMembers harus berupa array.');
+    return;
+  }
+
+  const seenNames = new Set();
+  classMembers.forEach((name, index) => {
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      fail(`${ctx}[${index}]`, 'Nama anggota harus berupa string non-kosong.');
+      return;
     }
+
+    const normalizedName = name.trim().toLocaleLowerCase('id');
+    if (seenNames.has(normalizedName)) {
+      fail(`${ctx}[${index}]`, `Nama anggota "${name}" duplikat.`);
+    }
+    seenNames.add(normalizedName);
   });
 }
 
@@ -305,6 +300,7 @@ validateClassMeta();
 validateLeadership();
 validateGalleryItems();
 validateScheduleDays();
+validateClassMembers();
 scanNestedImages({ classMeta, leadership, galleryItems, scheduleDays }, 'classProfile');
 
 if (errors.length > 0) {
@@ -314,5 +310,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Validasi konten berhasil: ${galleryItems.length} item galeri, ${scheduleDays.length} hari jadwal, dan ${verifiedImages.size} file gambar galeri lokal terverifikasi.`,
+  `Validasi konten berhasil: ${classMembers.length} anggota, ${scheduleDays.length} hari jadwal, ${galleryItems.length} item galeri, dan ${verifiedImages.size} gambar galeri lokal terverifikasi.`,
 );

@@ -40,61 +40,21 @@ function renderHeroSection() {
   if (valuesGrid && Array.isArray(classMeta.values)) {
     const valueCards = classMeta.values.map(item => {
       const card = document.createElement('div');
-      card.className = 'p-2.5 rounded-xl bg-slate-50 dark:bg-ocean-900/40 border border-slate-200/50 dark:border-ocean-800/40';
+      card.className = 'hero-note';
       const label = document.createElement('span');
-      label.className = 'font-bold text-ocean-600 dark:text-ocean-400';
-      label.textContent = `${item.label}: `;
-      const body = document.createTextNode(item.text || '');
+      label.className = 'hero-note__label';
+      label.textContent = `{ ${item.label}`;
+      const body = document.createElement('span');
+      body.className = 'hero-note__text';
+      body.textContent = `'${item.text || ''}' },`;
       card.append(label, body);
       return card;
     });
     valuesGrid.replaceChildren(...valueCards);
   }
 
-  const topStatCard = document.getElementById('heroTopStatCard');
-  if (topStatCard) {
-    const card = document.createElement('div');
-    card.className = 'p-5 sm:p-6 rounded-2xl glass-card text-center transition hover:-translate-y-0.5 duration-200 flex flex-col justify-center shadow-sm';
-    const valueEl = document.createElement('div');
-    valueEl.className = 'text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white';
-    valueEl.textContent = String(classMeta.studentCount ?? 36);
-    const labelEl = document.createElement('div');
-    labelEl.className = 'text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1';
-    labelEl.textContent = 'Siswa Kelas';
-    card.append(valueEl, labelEl);
-    topStatCard.replaceChildren(card);
-  }
-
-  const statsGrid = document.getElementById('heroStatsGrid');
-  if (statsGrid) {
-    const stats = [
-      {
-        value: String(classMeta.productiveSubjectsCount ?? 4),
-        label: 'Mapel Produktif',
-        valueClass: 'text-2xl sm:text-3xl font-extrabold text-ocean-600 dark:text-ocean-400'
-      },
-      {
-        value: classMeta.academicYear || '2026/2027',
-        label: 'Tahun Ajaran',
-        valueClass: 'text-xl sm:text-2xl font-extrabold text-amber-500'
-      }
-    ];
-
-    const statCards = stats.map(stat => {
-      const card = document.createElement('div');
-      card.className = 'p-4 rounded-2xl glass-card text-center transition hover:-translate-y-0.5 duration-200 flex flex-col justify-center shadow-sm';
-      const valueEl = document.createElement('div');
-      valueEl.className = stat.valueClass;
-      valueEl.textContent = stat.value;
-      const labelEl = document.createElement('div');
-      labelEl.className = 'text-xs font-medium text-slate-500 dark:text-slate-400 mt-1';
-      labelEl.textContent = stat.label;
-      card.append(valueEl, labelEl);
-      return card;
-    });
-
-    statsGrid.replaceChildren(...statCards);
-  }
+  const year = document.getElementById('heroAcademicYear');
+  if (year) year.textContent = classMeta.academicYear || '';
 }
 
 function createOrganizationNode({ role, name, description, badge }) {
@@ -162,6 +122,13 @@ function renderCoreLeadership(container, coreItems) {
 
 function renderCoordinators(container, coordinatorItems) {
   if (!container || !Array.isArray(coordinatorItems)) return;
+  const connector = document.getElementById('strukturCoordinatorsConnector');
+
+  if (coordinatorItems.length === 0) {
+    container.hidden = true;
+    if (connector) connector.hidden = true;
+    return;
+  }
 
   const tier = document.createElement('div');
   tier.className = 'org-chart__tier';
@@ -175,6 +142,8 @@ function renderCoordinators(container, coordinatorItems) {
   });
 
   container.replaceChildren(tier);
+  container.hidden = false;
+  if (connector) connector.hidden = false;
 }
 
 function renderMembersList() {
@@ -193,9 +162,38 @@ function renderMembersList() {
 
 function renderLeadershipSection() {
   if (!leadership) return;
-  renderAdvisorCard(document.getElementById('strukturAdvisorContainer'), leadership.advisor);
-  renderCoreLeadership(document.getElementById('strukturCoreGrid'), leadership.core);
-  renderCoordinators(document.getElementById('strukturCoordinatorGrid'), leadership.coordinators);
+  const chart = document.getElementById('organizationBoard');
+  const hasLeadership = Boolean(
+    leadership.advisor ||
+    leadership.core?.length ||
+    leadership.coordinators?.length
+  );
+  const membersButton = document.getElementById('openMembersBtn');
+
+  if (!hasLeadership) {
+    if (chart) {
+      const emptyState = document.createElement('div');
+      emptyState.className = 'empty-state';
+      const icon = createIcon('ph ph-users-three', 'empty-state__icon');
+      const title = document.createElement('h3');
+      title.className = 'empty-state__title';
+      title.textContent = 'Pengurus kelas belum dicantumkan';
+      const detail = document.createElement('p');
+      detail.className = 'empty-state__text';
+      detail.textContent = 'Nama akan ditampilkan setelah dikonfirmasi bersama kelas.';
+      emptyState.append(icon, title, detail);
+      chart.replaceChildren(emptyState);
+    }
+  } else {
+    renderAdvisorCard(document.getElementById('strukturAdvisorContainer'), leadership.advisor);
+    renderCoreLeadership(document.getElementById('strukturCoreGrid'), leadership.core);
+    renderCoordinators(document.getElementById('strukturCoordinatorGrid'), leadership.coordinators);
+  }
+
+  if (membersButton) {
+    membersButton.hidden = !classMembers.length;
+    if (classMembers.length) membersButton.textContent = `${classMembers.length} Anggota`;
+  }
   renderMembersList();
 }
 
@@ -230,6 +228,21 @@ function renderScheduleSection() {
   const scheduleContainer = document.getElementById('scheduleContainer');
   if (!scheduleContainer || !Array.isArray(scheduleDays)) return;
 
+  if (scheduleDays.length === 0) {
+    const emptyState = document.createElement('div');
+    emptyState.className = 'empty-state schedule-empty-state';
+    const icon = createIcon('ph ph-calendar-dots', 'empty-state__icon');
+    const title = document.createElement('h3');
+    title.className = 'empty-state__title';
+    title.textContent = 'Jadwal resmi belum tersedia';
+    const detail = document.createElement('p');
+    detail.className = 'empty-state__text';
+    detail.textContent = 'Bagian ini akan menampilkan jadwal setelah datanya dikonfirmasi. Tidak ada jadwal contoh di sini.';
+    emptyState.append(icon, title, detail);
+    scheduleContainer.replaceChildren(emptyState);
+    return;
+  }
+
   const cards = scheduleDays.map(day => {
     const card = document.createElement('button');
     card.type = 'button';
@@ -246,7 +259,7 @@ function renderScheduleSection() {
 
     const hours = document.createElement('span');
     hours.className = 'schedule-day-card__hours';
-    hours.textContent = day.hoursLabel;
+    hours.textContent = `${day.subjects.length} mapel`;
 
     header.append(dayTitle, hours);
 
@@ -268,6 +281,10 @@ function renderScheduleSection() {
 function renderFooterSocials() {
   const container = document.getElementById('footerSocialLinks');
   if (!container || !Array.isArray(classMeta?.socials)) return;
+  if (classMeta.socials.length === 0) {
+    if (container.parentElement?.parentElement) container.parentElement.parentElement.hidden = true;
+    return;
+  }
 
   const links = classMeta.socials.map(social => {
     const anchor = document.createElement('a');

@@ -281,7 +281,7 @@ export function initializeInteractions() {
 
     detailBadge.textContent = 'Jadwal Pelajaran';
     detailTitle.textContent = day.dayName;
-    detailSubtitle.textContent = `Jam Belajar: ${day.hoursLabel}`;
+    detailSubtitle.textContent = `${day.subjects.length} mapel dalam jadwal hari ${day.dayName}`;
 
     const list = document.createElement('ul');
     list.className = 'space-y-2.5';
