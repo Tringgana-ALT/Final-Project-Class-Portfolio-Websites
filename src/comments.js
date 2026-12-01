@@ -6,6 +6,7 @@ import {
   query,
   serverTimestamp
 } from 'firebase/database';
+import { sampleComments } from './data/classProfile.js';
 import { announce } from './status.js';
 
 const validCategories = ['Pesan', 'Kesan', 'Menfess'];
@@ -103,11 +104,12 @@ export function initializeComments(commentsRef, startupError = null) {
     messageCount.textContent = `${userMessageInput.value.length}/400`;
   }
 
-  renderComments([], commentsContainer, commentCount);
+  renderComments(sampleComments, commentsContainer, commentCount);
   updateMessageCount();
 
   if (startupError || !commentsRef) {
-    announce(startupError?.message || 'Koneksi Firebase belum tersedia.');
+    const errorMessage = startupError?.message || 'Koneksi Firebase belum tersedia.';
+    announce(`${errorMessage} Contoh komentar ditampilkan.`);
     commentSubmitButton.disabled = true;
     return;
   }
@@ -121,12 +123,12 @@ export function initializeComments(commentsRef, startupError = null) {
       if (isValidComment(item)) comments.push(item);
     });
     comments.sort((first, second) => second.createdAt - first.createdAt);
-    renderComments(comments, commentsContainer, commentCount);
-    announce('');
+    renderComments(comments.length > 0 ? comments : sampleComments, commentsContainer, commentCount);
+    announce(comments.length > 0 ? '' : 'Belum ada kiriman; ini contoh komentar dulu.');
   }, error => {
     announce(error.code === 'PERMISSION_DENIED'
-      ? 'Firebase menolak akses. Periksa aturan di database.rules.json dan Firebase Console.'
-      : 'Komentar tidak dapat dimuat. Periksa koneksi internet lalu coba lagi.');
+      ? 'Firebase menolak akses. Periksa aturan database. Contoh komentar ditampilkan.'
+      : 'Komentar tidak dapat dimuat. Periksa koneksi. Contoh komentar ditampilkan.');
   });
 
   userMessageInput.addEventListener('input', updateMessageCount);
