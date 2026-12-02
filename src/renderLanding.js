@@ -2,38 +2,9 @@ import {
   classMeta,
   leadership,
   galleryItems,
-  scheduleDays
+  scheduleDays,
+  classMembers
 } from './data/classProfile.js';
-
-function sanitizeHref(href) {
-  if (typeof href !== 'string') return '#';
-  const trimmed = href.trim();
-  if (
-    trimmed.startsWith('#') ||
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('./') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('mailto:')
-  ) {
-    return trimmed;
-  }
-  return '#';
-}
-
-function sanitizeSrc(src) {
-  if (typeof src !== 'string') return '';
-  const trimmed = src.trim();
-  if (
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('./') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://')
-  ) {
-    return trimmed;
-  }
-  return '';
-}
 
 function createIcon(iconClass, extraClasses = '') {
   const icon = document.createElement('i');
@@ -42,321 +13,251 @@ function createIcon(iconClass, extraClasses = '') {
   return icon;
 }
 
-function renderStatusBanner(element, text) {
-  if (!element || typeof text !== 'string') return;
-  element.replaceChildren();
-  const colonIndex = text.indexOf(':');
-  if (colonIndex > 0 && colonIndex < 40) {
-    const label = document.createElement('strong');
-    label.textContent = text.slice(0, colonIndex + 1);
-    const rest = document.createTextNode(text.slice(colonIndex + 1));
-    element.append(label, rest);
-  } else {
-    element.textContent = text;
-  }
+function createEmptyState(iconClass, titleText, descriptionText) {
+  const state = document.createElement('div');
+  state.className = 'empty-state';
+  const title = document.createElement('h3');
+  title.className = 'empty-state__title';
+  title.textContent = titleText;
+  const description = document.createElement('p');
+  description.className = 'empty-state__text';
+  description.textContent = descriptionText;
+  state.append(createIcon(iconClass, 'empty-state__icon'), title, description);
+  return state;
 }
 
 function renderHeroSection() {
-  if (!classMeta) return;
+  const classSize = classMembers.length + leadership.core.length + leadership.coordinators.length;
+  document.querySelectorAll('[data-class-size]').forEach(element => {
+    element.textContent = String(classSize);
+  });
 
-  renderStatusBanner(document.getElementById('heroStatusBanner'), classMeta.statusBanner);
+  const subtitle = document.getElementById('heroSubtitle');
+  if (subtitle) subtitle.textContent = classMeta.subtitle;
 
-  const statusReadyEl = document.getElementById('heroStatusReady');
-  if (statusReadyEl && classMeta.statusReady) {
-    statusReadyEl.textContent = classMeta.statusReady;
+  const title = document.getElementById('heroTitleHighlight');
+  if (title) {
+    title.replaceChildren(document.createTextNode(classMeta.titleHighlight));
+    const period = document.createElement('span');
+    period.className = 'hero-title__period';
+    period.textContent = '.';
+    title.appendChild(period);
   }
 
-  const badgeEl = document.getElementById('heroBadgeText');
-  if (badgeEl && classMeta.badge) {
-    badgeEl.textContent = classMeta.badge;
-  }
+  const prefix = document.getElementById('heroTitlePrefix');
+  if (prefix) prefix.textContent = classMeta.titlePrefix;
 
-  const titlePrefixEl = document.getElementById('heroTitlePrefix');
-  if (titlePrefixEl && classMeta.titlePrefix) {
-    titlePrefixEl.textContent = classMeta.titlePrefix;
-  }
-
-  const titleHighlightEl = document.getElementById('heroTitleHighlight');
-  if (titleHighlightEl && classMeta.titleHighlight) {
-    titleHighlightEl.textContent = classMeta.titleHighlight;
-  }
-
-  const subtitleEl = document.getElementById('heroSubtitle');
-  if (subtitleEl && classMeta.subtitle) {
-    subtitleEl.textContent = classMeta.subtitle;
-  }
-
-  const terminalAdvisorEl = document.getElementById('terminalAdvisorName');
-  if (terminalAdvisorEl) {
-    terminalAdvisorEl.textContent = classMeta.homeroomTeacher || leadership?.advisor?.name || 'Nama Wali Kelas';
-  }
+  const year = document.getElementById('heroAcademicYear');
+  if (year) year.textContent = classMeta.academicYear;
 
   const valuesGrid = document.getElementById('heroValuesGrid');
-  if (valuesGrid && Array.isArray(classMeta.values)) {
-    const valueCards = classMeta.values.map(item => {
+  if (valuesGrid) {
+    const cards = classMeta.values.map(item => {
       const card = document.createElement('div');
-      card.className = 'p-2.5 rounded-xl bg-slate-50 dark:bg-ocean-900/40 border border-slate-200/50 dark:border-ocean-800/40';
+      card.className = 'hero-note';
       const label = document.createElement('span');
-      label.className = 'font-bold text-ocean-600 dark:text-ocean-400';
-      label.textContent = `${item.label}: `;
-      const body = document.createTextNode(item.text || '');
-      card.append(label, body);
+      label.className = 'hero-note__label';
+      label.textContent = `{ ${item.label}`;
+      const text = document.createElement('span');
+      text.className = 'hero-note__text';
+      text.textContent = `'${item.text}' },`;
+      card.append(label, text);
       return card;
     });
-    valuesGrid.replaceChildren(...valueCards);
-  }
-
-  const statsGrid = document.getElementById('heroStatsGrid');
-  if (statsGrid) {
-    const stats = classMeta.stats || [];
-
-    const statCards = stats.map(stat => {
-      const card = document.createElement('div');
-      card.className = 'p-3 rounded-xl glass-card text-center transition hover:-translate-y-0.5 duration-200 flex flex-col justify-center';
-      const valueEl = document.createElement('div');
-      valueEl.className = stat.valueClass || 'text-2xl font-extrabold text-slate-900 dark:text-white';
-      valueEl.textContent = String(stat.value);
-      const labelEl = document.createElement('div');
-      labelEl.className = 'text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5';
-      labelEl.textContent = stat.label;
-      card.append(valueEl, labelEl);
-      return card;
-    });
-
-    statsGrid.replaceChildren(...statCards);
+    valuesGrid.replaceChildren(...cards);
   }
 }
 
-function renderAdvisorCard(container, advisor) {
-  if (!container || !advisor) return;
-
-  const content = [createOrganizationNode(
-    advisor.role || advisor.badge || 'Wali Kelas',
-    advisor.name,
-  )];
-  if (advisor.note) {
-    const note = document.createElement('p');
-    note.className = 'text-center text-xs text-slate-500 dark:text-slate-400 mt-2';
-    note.textContent = advisor.note;
-    content.push(note);
-  }
-  container.replaceChildren(...content);
-}
-
-function createOrganizationNode(role, name) {
+function createOrganizationNode({ role, name, panelTitle, bio, badge }) {
   const node = document.createElement('div');
   node.className = 'org-chart__node';
 
-  const roleEl = document.createElement('span');
-  roleEl.className = 'org-chart__role';
-  roleEl.textContent = role;
+  const roleElement = document.createElement('span');
+  roleElement.className = 'org-chart__role';
+  roleElement.textContent = role;
 
-  const nameEl = document.createElement('span');
-  nameEl.className = 'org-chart__name';
-  nameEl.textContent = name;
+  const nameButton = document.createElement('button');
+  nameButton.type = 'button';
+  nameButton.className = 'org-chart__name';
+  nameButton.textContent = name;
+  nameButton.dataset.personRole = role;
+  nameButton.dataset.personName = name;
+  nameButton.dataset.personTitle = panelTitle || name;
+  nameButton.dataset.personDesc = bio || 'Pengurus kelas X RPL.';
+  nameButton.dataset.personBadge = badge || 'Pengurus Kelas';
+  nameButton.setAttribute('aria-label', `Lihat detail ${role}: ${name}`);
 
-  node.append(roleEl, nameEl);
+  node.append(roleElement, nameButton);
   return node;
 }
 
-function renderCoreLeadership(container, coreItems) {
-  if (!container || !Array.isArray(coreItems)) return;
+function renderLeadershipSection() {
+  const board = document.getElementById('organizationBoard');
+  const membersButton = document.getElementById('openMembersBtn');
+  const hasLeadership = Boolean(
+    leadership.advisor || leadership.core.length || leadership.coordinators.length,
+  );
 
-  const tiers = [...new Set(coreItems.map(item => item.tier || 1))].sort((a, b) => a - b);
-  const content = [];
-
-  tiers.forEach((tier, index) => {
-    if (index > 0) {
-      const connector = document.createElement('div');
-      connector.className = 'org-chart__connector';
-      connector.setAttribute('aria-hidden', 'true');
-      content.push(connector);
+  if (!hasLeadership) {
+    board?.replaceChildren(createEmptyState(
+      'ph ph-users-three',
+      'Pengurus kelas belum dicantumkan',
+      'Nama akan ditampilkan setelah dikonfirmasi bersama kelas.',
+    ));
+  } else {
+    const advisorContainer = document.getElementById('strukturAdvisorContainer');
+    if (advisorContainer && leadership.advisor) {
+      advisorContainer.replaceChildren(createOrganizationNode({
+        role: leadership.advisor.role,
+        name: leadership.advisor.name,
+        panelTitle: leadership.advisor.panelTitle,
+        bio: leadership.advisor.bio,
+        badge: leadership.advisor.badge,
+      }));
     }
 
-    const row = document.createElement('div');
-    row.className = 'org-chart__tier';
-    coreItems
-      .filter(item => (item.tier || 1) === tier)
-      .forEach(item => row.appendChild(createOrganizationNode(item.role, item.name)));
-    content.push(row);
-  });
+    const coreContainer = document.getElementById('strukturCoreGrid');
+    if (coreContainer) {
+      const tiers = [...new Set(leadership.core.map(person => person.tier || 1))]
+        .sort((first, second) => first - second);
+      const rows = [];
+      tiers.forEach((tier, index) => {
+        if (index > 0) {
+          const connector = document.createElement('div');
+          connector.className = 'org-chart__connector';
+          connector.setAttribute('aria-hidden', 'true');
+          rows.push(connector);
+        }
+        const row = document.createElement('div');
+        row.className = 'org-chart__tier';
+        leadership.core
+          .filter(person => (person.tier || 1) === tier)
+          .forEach(person => row.appendChild(createOrganizationNode({
+            ...person,
+            badge: 'Pengurus Inti',
+          })));
+        rows.push(row);
+      });
+      coreContainer.replaceChildren(...rows);
+    }
 
-  container.replaceChildren(...content);
-}
+    const coordinatorContainer = document.getElementById('strukturCoordinatorGrid');
+    const coordinatorConnector = document.getElementById('strukturCoordinatorsConnector');
+    if (coordinatorContainer) {
+      if (leadership.coordinators.length === 0) {
+        coordinatorContainer.hidden = true;
+        if (coordinatorConnector) coordinatorConnector.hidden = true;
+      } else {
+        const row = document.createElement('div');
+        row.className = 'org-chart__tier';
+        leadership.coordinators.forEach(person => row.appendChild(createOrganizationNode({
+          ...person,
+          badge: 'Koordinator',
+        })));
+        coordinatorContainer.replaceChildren(row);
+      }
+    }
+  }
 
-function renderCoordinators(container, coordinatorItems) {
-  if (!container || !Array.isArray(coordinatorItems)) return;
+  if (membersButton) {
+    membersButton.hidden = classMembers.length === 0;
+    membersButton.textContent = `${classMembers.length} Anggota`;
+  }
 
-  const tier = document.createElement('div');
-  tier.className = 'org-chart__tier';
-  coordinatorItems.forEach(item => {
-    tier.appendChild(createOrganizationNode(item.role, item.name));
-  });
-
-  container.replaceChildren(tier);
-}
-
-function renderLeadershipSection() {
-  if (!leadership) return;
-  renderAdvisorCard(document.getElementById('strukturAdvisorContainer'), leadership.advisor);
-  renderCoreLeadership(document.getElementById('strukturCoreGrid'), leadership.core);
-  renderCoordinators(document.getElementById('strukturCoordinatorGrid'), leadership.coordinators);
+  const memberList = document.getElementById('membersList');
+  if (memberList) {
+    const items = classMembers.map(name => {
+      const item = document.createElement('li');
+      item.textContent = name;
+      return item;
+    });
+    memberList.replaceChildren(...items);
+  }
 }
 
 function renderGallerySection() {
-  const galleryGrid = document.getElementById('galleryGrid');
-  if (!galleryGrid || !Array.isArray(galleryItems)) return;
+  const gallery = document.getElementById('galleryGrid');
+  if (!gallery) return;
 
-  const cards = galleryItems.map(item => {
-    const card = document.createElement('article');
-    card.className = 'gallery-item group relative rounded-2xl overflow-hidden glass-card cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300';
-    card.dataset.category = item.category || 'all';
-    card.dataset.title = item.title || '';
-    card.dataset.description = item.description || '';
-    card.dataset.tag = item.locationTag || item.categoryLabel || 'KEGIATAN KELAS';
-    const imageSrc = sanitizeSrc(item.image);
-    card.dataset.image = imageSrc;
-    card.dataset.alt = item.alt || item.title || 'Dokumentasi kegiatan kelas';
-    card.setAttribute('role', 'button');
-    card.tabIndex = 0;
-    card.setAttribute('aria-label', `Lihat detail ${item.title}`);
-
-    const visualBox = document.createElement('div');
-    visualBox.className = `h-52 bg-gradient-to-tr ${item.gradientClass || 'from-ocean-950 via-ocean-900 to-ocean-700'} flex flex-col items-center justify-center p-5 text-center text-white relative overflow-hidden`;
-
-    if (imageSrc) {
-      const img = document.createElement('img');
-      img.className = 'absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110';
-      img.src = imageSrc;
-      img.alt = item.alt || item.title || 'Ilustrasi kegiatan kelas';
-      img.loading = 'lazy';
-      visualBox.appendChild(img);
-    }
-
-    const overlay = document.createElement('div');
-    overlay.className = 'absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-slate-950/20';
-
-    const icon = createIcon(item.iconClass || 'ph ph-camera', 'relative z-10 text-4xl mb-2');
-
-    const tag = document.createElement('span');
-    tag.className = `relative z-10 text-[10px] font-mono px-2 py-0.5 rounded border mb-1 ${item.tagClass || 'bg-ocean-800/90 text-ocean-200 border-ocean-600/50'}`;
-    tag.textContent = item.locationTag || item.categoryLabel || 'KEGIATAN KELAS';
-
-    const title = document.createElement('h4');
-    title.className = 'relative z-10 text-base font-bold';
-    title.textContent = item.title;
-
-    const subtitle = document.createElement('p');
-    subtitle.className = 'relative z-10 text-xs text-ocean-100 mt-1';
-    subtitle.textContent = item.subtitle;
-
-    visualBox.append(overlay, icon, tag, title, subtitle);
-
-    const footer = document.createElement('div');
-    footer.className = 'p-3.5 bg-white/90 dark:bg-ocean-900/90 flex items-center justify-between border-t border-slate-100 dark:border-ocean-800';
-
-    const footerMeta = document.createElement('div');
-    const footerLabel = document.createElement('span');
-    footerLabel.className = `text-[10px] font-bold uppercase tracking-wider ${item.labelClass || 'text-ocean-600 dark:text-ocean-400'}`;
-    footerLabel.textContent = 'Caption';
-
-    const footerCaption = document.createElement('p');
-    footerCaption.className = 'text-xs font-semibold text-slate-700 dark:text-slate-200';
-    footerCaption.textContent = item.subtitle || item.title;
-
-    footerMeta.append(footerLabel, footerCaption);
-
-    const classBadge = document.createElement('span');
-    classBadge.className = 'text-[11px] text-slate-400 font-mono';
-    classBadge.textContent = '10 RPL C';
-
-    footer.append(footerMeta, classBadge);
-    card.append(visualBox, footer);
-    return card;
-  });
-
-  galleryGrid.replaceChildren(...cards);
-}
-
-function createScheduleSubjectItem(subject) {
-  const item = document.createElement('li');
-  item.className = `schedule-row${subject.isCleaning ? ' schedule-row--activity' : ''}`;
-
-  const info = document.createElement('div');
-  info.className = 'schedule-row__info';
-  const name = document.createElement('span');
-  name.className = 'schedule-row__name';
-  name.textContent = subject.name;
-
-  info.appendChild(name);
-  const details = [subject.note].filter(Boolean);
-  if (details.length > 0) {
-    const detail = document.createElement('span');
-    detail.className = 'schedule-row__detail';
-    detail.textContent = details.join(' · ');
-    info.appendChild(detail);
+  if (galleryItems.length === 0) {
+    gallery.replaceChildren(createEmptyState(
+      'ph ph-camera',
+      'Belum ada dokumentasi kelas',
+      'Foto kegiatan dan karya kelas akan ditampilkan di sini setelah dibagikan.',
+    ));
   }
-
-  item.append(info);
-  return item;
 }
 
 function renderScheduleSection() {
-  const scheduleContainer = document.getElementById('scheduleContainer');
-  if (!scheduleContainer || !Array.isArray(scheduleDays)) return;
+  const container = document.getElementById('scheduleContainer');
+  if (!container) return;
+
+  if (scheduleDays.length === 0) {
+    container.replaceChildren(createEmptyState(
+      'ph ph-calendar-dots',
+      'Jadwal resmi belum tersedia',
+      'Bagian ini akan menampilkan jadwal setelah datanya dikonfirmasi.',
+    ));
+    return;
+  }
 
   const cards = scheduleDays.map(day => {
-    const card = document.createElement('article');
-    card.className = 'day-card schedule-day-card';
-    card.dataset.day = day.dayKey;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'reference-board schedule-grid-card';
+    card.dataset.dayKey = day.dayKey;
+    card.setAttribute('aria-label', `Lihat detail jadwal hari ${day.dayName}`);
 
     const header = document.createElement('div');
     header.className = 'schedule-day-card__header';
-
-    const dayTitle = document.createElement('h3');
-    dayTitle.className = 'schedule-day-card__title';
-    dayTitle.textContent = day.dayName;
-
-    const hours = document.createElement('span');
-    hours.className = 'schedule-day-card__hours';
-    hours.textContent = day.scheduleLabel;
-
-    header.append(dayTitle, hours);
+    const title = document.createElement('h3');
+    title.className = 'schedule-day-card__title';
+    title.textContent = day.dayName;
+    const count = document.createElement('span');
+    count.className = 'schedule-day-card__hours';
+    count.textContent = `${day.subjects.length} mapel`;
+    header.append(title, count);
 
     const list = document.createElement('ul');
     list.className = 'schedule-table';
-    if (Array.isArray(day.subjects)) {
-      day.subjects.forEach(subject => {
-        list.appendChild(createScheduleSubjectItem(subject));
-      });
-    }
+    day.subjects.forEach(subject => {
+      const row = document.createElement('li');
+      row.className = 'schedule-row';
+      const name = document.createElement('span');
+      name.className = 'schedule-row__name';
+      name.textContent = subject.name;
+      const time = document.createElement('span');
+      time.className = 'schedule-row__time';
+      time.textContent = subject.time;
+      row.append(name, time);
+      list.appendChild(row);
+    });
 
     card.append(header, list);
     return card;
   });
-
-  scheduleContainer.replaceChildren(...cards);
+  container.replaceChildren(...cards);
 }
 
 function renderFooterSocials() {
   const container = document.getElementById('footerSocialLinks');
-  if (!container || !Array.isArray(classMeta?.socials)) return;
+  if (!container) return;
+
+  if (classMeta.socials.length === 0) {
+    const section = container.parentElement;
+    if (section) section.hidden = true;
+    return;
+  }
 
   const links = classMeta.socials.map(social => {
     const anchor = document.createElement('a');
-    const safeHref = sanitizeHref(social.href);
-    anchor.href = safeHref;
+    anchor.href = social.href;
     anchor.title = social.title || social.label;
     anchor.setAttribute('aria-label', social.label);
-    if (safeHref.startsWith('http://') || safeHref.startsWith('https://')) {
-      anchor.target = '_blank';
-      anchor.rel = 'noopener noreferrer';
-    }
-    anchor.className = `w-9 h-9 rounded-xl bg-slate-100 dark:bg-ocean-900 text-slate-600 dark:text-ocean-300 hover:text-white ${social.hoverClass || 'hover:bg-ocean-700'} flex items-center justify-center text-lg transition shadow-sm`;
+    anchor.className = 'footer-social';
     anchor.appendChild(createIcon(social.iconClass || 'ph ph-link'));
     return anchor;
   });
-
   container.replaceChildren(...links);
 }
 

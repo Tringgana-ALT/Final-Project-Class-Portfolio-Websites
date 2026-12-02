@@ -6,7 +6,6 @@ import {
   query,
   serverTimestamp
 } from 'firebase/database';
-import { sampleComments } from './data/classProfile.js';
 import { announce } from './status.js';
 
 const validCategories = ['Pesan', 'Kesan', 'Menfess'];
@@ -104,12 +103,13 @@ export function initializeComments(commentsRef, startupError = null) {
     messageCount.textContent = `${userMessageInput.value.length}/400`;
   }
 
-  renderComments(sampleComments, commentsContainer, commentCount);
+  renderComments([], commentsContainer, commentCount);
   updateMessageCount();
+  userMessageInput.addEventListener('input', updateMessageCount);
 
   if (startupError || !commentsRef) {
     const errorMessage = startupError?.message || 'Koneksi Firebase belum tersedia.';
-    announce(`${errorMessage} Contoh komentar ditampilkan.`);
+    announce(errorMessage);
     commentSubmitButton.disabled = true;
     return;
   }
@@ -123,15 +123,15 @@ export function initializeComments(commentsRef, startupError = null) {
       if (isValidComment(item)) comments.push(item);
     });
     comments.sort((first, second) => second.createdAt - first.createdAt);
-    renderComments(comments.length > 0 ? comments : sampleComments, commentsContainer, commentCount);
-    announce(comments.length > 0 ? '' : 'Belum ada kiriman; ini contoh komentar dulu.');
+    renderComments(comments, commentsContainer, commentCount);
+    announce(comments.length > 0 ? '' : 'Belum ada kiriman. Kirim pesan pertama untuk kelas.');
   }, error => {
+    renderComments([], commentsContainer, commentCount);
     announce(error.code === 'PERMISSION_DENIED'
-      ? 'Firebase menolak akses. Periksa aturan database. Contoh komentar ditampilkan.'
-      : 'Komentar tidak dapat dimuat. Periksa koneksi. Contoh komentar ditampilkan.');
+      ? 'Firebase menolak akses. Periksa aturan database.'
+      : 'Komentar tidak dapat dimuat. Periksa koneksi.');
   });
 
-  userMessageInput.addEventListener('input', updateMessageCount);
   commentForm.addEventListener('submit', async event => {
     event.preventDefault();
     const name = userNameInput.value.trim().slice(0, 40) || 'Anonim';

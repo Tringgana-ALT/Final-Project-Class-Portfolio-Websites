@@ -45,7 +45,7 @@ export function initializeInteractions() {
   const sideNavbar = document.getElementById('sideNavbar');
   const sideNavItems = Array.from(document.querySelectorAll('#sideNavbar .side-nav__item'));
   const strukturSection = document.getElementById('struktur');
-  const trackedSections = ['about', 'struktur', 'jadwal', 'komentar']
+  const trackedSections = ['about', 'tentang', 'struktur', 'galeri', 'jadwal', 'komentar']
     .map(id => document.getElementById(id))
     .filter(Boolean);
 
@@ -177,6 +177,63 @@ export function initializeInteractions() {
         },
       });
     }
+
+    const organizationBoard = document.getElementById('organizationBoard');
+    const advisorNode = organizationBoard?.querySelector('#strukturAdvisorContainer .org-chart__node');
+    const advisorConnector = organizationBoard?.querySelector('#strukturAdvisorContainer + .org-chart__connector');
+    const coreGrid = organizationBoard?.querySelector('#strukturCoreGrid');
+
+    if (organizationBoard && (advisorNode || coreGrid?.children.length)) {
+      const organizationTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: organizationBoard,
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      if (advisorNode) {
+        organizationTimeline.from(advisorNode, {
+          y: 22,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.48,
+          ease: 'power3.out',
+        });
+      }
+
+      if (advisorConnector) {
+        organizationTimeline.from(advisorConnector, {
+          scaleY: 0,
+          transformOrigin: 'top center',
+          duration: 0.24,
+          ease: 'power1.out',
+        });
+      }
+
+      Array.from(coreGrid?.children || []).forEach(stage => {
+        if (stage.classList.contains('org-chart__connector')) {
+          organizationTimeline.from(stage, {
+            scaleY: 0,
+            transformOrigin: 'top center',
+            duration: 0.24,
+            ease: 'power1.out',
+          });
+          return;
+        }
+
+        if (stage.classList.contains('org-chart__tier')) {
+          organizationTimeline.from(stage.querySelectorAll('.org-chart__node'), {
+            y: 18,
+            opacity: 0,
+            scale: 0.97,
+            duration: 0.42,
+            stagger: 0.12,
+            ease: 'power3.out',
+          });
+        }
+      });
+    }
   });
 
   // 4. GSAP Overlay Helpers (Bottom-to-Top Depth Enter & Exit)
@@ -261,8 +318,11 @@ export function initializeInteractions() {
     if (!detailOverlay || !detailBadge || !detailTitle || !detailSubtitle || !detailBody) return;
 
     detailBadge.textContent = button.dataset.personBadge || 'Pengurus Kelas';
-    detailTitle.textContent = button.dataset.personName || '';
-    detailSubtitle.textContent = button.dataset.personRole || '';
+    detailTitle.textContent = [
+      button.dataset.personName,
+      button.dataset.personRole,
+    ].filter(Boolean).join(' · ');
+    detailSubtitle.textContent = button.dataset.personTitle || 'Pengurus Kelas';
 
     const descBox = document.createElement('div');
     descBox.className = 'p-4 rounded-2xl bg-slate-50 dark:bg-ocean-950/70 border border-slate-200/80 dark:border-ocean-800 text-sm text-slate-700 dark:text-slate-200 leading-relaxed';
