@@ -72,7 +72,7 @@ export const scheduleDays = [
     subjects: [
       { name: 'IT', time: '07:30–09:45' },
       { name: 'Inggris', time: '10:00–11:30' },
-      { name: 'Din', time: '01:15–02:45' },
+      { name: 'Diniyya', time: '01:15–02:45' },
     ],
   },
   {
@@ -83,7 +83,7 @@ export const scheduleDays = [
       { name: 'BK', time: '07:30–08:15' },
       { name: 'IT', time: '08:15–09:45' },
       { name: 'Inggris', time: '10:00–11:30' },
-      { name: 'Din', time: '01:15–02:45' },
+      { name: 'Diniyyah', time: '01:15–02:45' },
     ],
   },
   {
@@ -92,7 +92,7 @@ export const scheduleDays = [
     dayName: 'Rabu',
     subjects: [
       { name: 'Inggris', time: '07:30–09:00' },
-      { name: 'Din', time: '09:00–10:45' },
+      { name: 'Diniyya', time: '09:00–10:45' },
       { name: 'IT', time: '10:45–02:45' },
     ],
   },
@@ -102,7 +102,7 @@ export const scheduleDays = [
     dayName: 'Kamis',
     subjects: [
       { name: 'Inggris', time: '07:30–09:00' },
-      { name: 'Din', time: '09:00–10:45' },
+      { name: 'Diniyyah', time: '09:00–10:45' },
       { name: 'IT', time: '10:45–02:45' },
     ],
   },
