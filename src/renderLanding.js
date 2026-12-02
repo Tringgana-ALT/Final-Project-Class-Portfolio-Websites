@@ -6,6 +6,27 @@ import {
   classMembers
 } from './data/classProfile.js';
 
+function sanitizeHref(href) {
+  if (typeof href !== 'string') return '#';
+  const trimmed = href.trim();
+  if (
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('mailto:')
+  ) {
+    return trimmed;
+  }
+  return '#';
+}
+
+function sanitizeImagePath(imagePath) {
+  if (typeof imagePath !== 'string') return '';
+  const trimmed = imagePath.trim();
+  return trimmed.startsWith('/images/gallery/') ? trimmed : '';
+}
+
 function createIcon(iconClass, extraClasses = '') {
   const icon = document.createElement('i');
   icon.className = `${iconClass || 'ph ph-sparkle'} ${extraClasses}`.trim();
@@ -57,7 +78,7 @@ function renderHeroSection() {
       card.className = 'hero-note';
       const label = document.createElement('span');
       label.className = 'hero-note__label';
-      label.textContent = `{ ${item.label}`;
+      label.textContent = `{ ${item.label}:`;
       const text = document.createElement('span');
       text.className = 'hero-note__text';
       text.textContent = `'${item.text}' },`;
@@ -106,14 +127,27 @@ function renderLeadershipSection() {
     ));
   } else {
     const advisorContainer = document.getElementById('strukturAdvisorContainer');
-    if (advisorContainer && leadership.advisor) {
-      advisorContainer.replaceChildren(createOrganizationNode({
-        role: leadership.advisor.role,
-        name: leadership.advisor.name,
-        panelTitle: leadership.advisor.panelTitle,
-        bio: leadership.advisor.bio,
-        badge: leadership.advisor.badge,
-      }));
+    const advisorConnector = advisorContainer?.nextElementSibling;
+    if (advisorContainer) {
+      if (leadership.advisor) {
+        advisorContainer.hidden = false;
+        if (advisorConnector?.classList.contains('org-chart__connector')) {
+          advisorConnector.hidden = false;
+        }
+        advisorContainer.replaceChildren(createOrganizationNode({
+          role: leadership.advisor.role,
+          name: leadership.advisor.name,
+          panelTitle: leadership.advisor.panelTitle,
+          bio: leadership.advisor.bio,
+          badge: leadership.advisor.badge,
+        }));
+      } else {
+        advisorContainer.replaceChildren();
+        advisorContainer.hidden = true;
+        if (advisorConnector?.classList.contains('org-chart__connector')) {
+          advisorConnector.hidden = true;
+        }
+      }
     }
 
     const coreContainer = document.getElementById('strukturCoreGrid');
@@ -145,9 +179,12 @@ function renderLeadershipSection() {
     const coordinatorConnector = document.getElementById('strukturCoordinatorsConnector');
     if (coordinatorContainer) {
       if (leadership.coordinators.length === 0) {
+        coordinatorContainer.replaceChildren();
         coordinatorContainer.hidden = true;
         if (coordinatorConnector) coordinatorConnector.hidden = true;
       } else {
+        coordinatorContainer.hidden = false;
+        if (coordinatorConnector) coordinatorConnector.hidden = false;
         const row = document.createElement('div');
         row.className = 'org-chart__tier';
         leadership.coordinators.forEach(person => row.appendChild(createOrganizationNode({
@@ -185,7 +222,42 @@ function renderGallerySection() {
       'Belum ada dokumentasi kelas',
       'Foto kegiatan dan karya kelas akan ditampilkan di sini setelah dibagikan.',
     ));
+    return;
   }
+
+  const cards = galleryItems.map(item => {
+    const card = document.createElement('article');
+    card.className = 'gallery-card';
+
+    const media = document.createElement('div');
+    media.className = 'gallery-card__media';
+    const imageSrc = sanitizeImagePath(item.image);
+    if (imageSrc) {
+      const img = document.createElement('img');
+      img.src = imageSrc;
+      img.alt = item.alt || item.title || 'Dokumentasi kelas X RPL';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.appendChild(img);
+    } else {
+      media.appendChild(createIcon(item.iconClass || 'ph ph-camera', 'gallery-card__fallback-icon'));
+    }
+
+    const body = document.createElement('div');
+    body.className = 'gallery-card__body';
+    const title = document.createElement('h3');
+    title.className = 'gallery-card__title';
+    title.textContent = item.title || 'Dokumentasi';
+    const description = document.createElement('p');
+    description.className = 'gallery-card__description';
+    description.textContent = item.description || '';
+    body.append(title, description);
+
+    card.append(media, body);
+    return card;
+  });
+
+  gallery.replaceChildren(...cards);
 }
 
 function renderScheduleSection() {
@@ -249,9 +321,17 @@ function renderFooterSocials() {
     return;
   }
 
+  const section = container.parentElement;
+  if (section) section.hidden = false;
+
   const links = classMeta.socials.map(social => {
     const anchor = document.createElement('a');
-    anchor.href = social.href;
+    const safeHref = sanitizeHref(social.href);
+    anchor.href = safeHref;
+    if (safeHref.startsWith('http://') || safeHref.startsWith('https://')) {
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    }
     anchor.title = social.title || social.label;
     anchor.setAttribute('aria-label', social.label);
     anchor.className = 'footer-social';

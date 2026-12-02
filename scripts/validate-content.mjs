@@ -48,12 +48,25 @@ function validateProfile() {
     fail('classMeta.values', 'Harus berisi setidaknya satu catatan kelas.');
   } else {
     classMeta.values.forEach((value, index) => {
-      requireText(value.label, `classMeta.values[${index}].label`);
-      requireText(value.text, `classMeta.values[${index}].text`);
+      requireText(value?.label, `classMeta.values[${index}].label`);
+      requireText(value?.text, `classMeta.values[${index}].text`);
     });
   }
   if (!Array.isArray(classMeta?.socials)) {
     fail('classMeta.socials', 'Harus berupa array.');
+  } else {
+    classMeta.socials.forEach((social, index) => {
+      const context = `classMeta.socials[${index}]`;
+      requireText(social?.label, `${context}.label`);
+      if (requireText(social?.href, `${context}.href`)) {
+        const href = social.href.trim();
+        if (!/^(https?:\/\/|mailto:)/i.test(href)) {
+          fail(`${context}.href`, 'URL sosial harus menggunakan protokol https://, http://, atau mailto:.');
+        }
+      }
+      if (social?.title !== undefined) requireText(social.title, `${context}.title`);
+      if (social?.iconClass !== undefined) requireText(social.iconClass, `${context}.iconClass`);
+    });
   }
 }
 
@@ -62,7 +75,7 @@ function validateLeadership() {
     fail('leadership.advisor', 'Data wali kelas belum tersedia.');
   } else {
     ['name', 'role', 'panelTitle', 'bio'].forEach(field =>
-      requireText(leadership.advisor[field], `leadership.advisor.${field}`),
+      requireText(leadership.advisor?.[field], `leadership.advisor.${field}`),
     );
   }
   ['core', 'coordinators'].forEach(group => {
@@ -72,8 +85,13 @@ function validateLeadership() {
     }
     leadership[group].forEach((person, index) => {
       ['role', 'name', 'panelTitle', 'bio'].forEach(field =>
-        requireText(person[field], `leadership.${group}[${index}].${field}`),
+        requireText(person?.[field], `leadership.${group}[${index}].${field}`),
       );
+      if (group === 'core' && person?.tier !== undefined) {
+        if (!Number.isInteger(person.tier) || person.tier < 1) {
+          fail(`leadership.core[${index}].tier`, 'Tier harus berupa bilangan bulat >= 1.');
+        }
+      }
     });
   });
 }
@@ -94,7 +112,7 @@ function validateRoster() {
   ['core', 'coordinators'].forEach(group => {
     if (!Array.isArray(leadership?.[group])) return;
     leadership[group].forEach((person, index) => {
-      checkStudent(person.name, `leadership.${group}[${index}].name`);
+      checkStudent(person?.name, `leadership.${group}[${index}].name`);
     });
   });
 }
@@ -107,18 +125,18 @@ function validateSchedule() {
   const seenDays = new Set();
   scheduleDays.forEach((day, index) => {
     const context = `scheduleDays[${index}]`;
-    requireText(day.dayName, `${context}.dayName`);
-    if (!requiredDays.includes(day.dayKey) || seenDays.has(day.dayKey)) {
-      fail(`${context}.dayKey`, `Hari "${day.dayKey}" tidak valid atau duplikat.`);
+    requireText(day?.dayName, `${context}.dayName`);
+    if (!requiredDays.includes(day?.dayKey) || seenDays.has(day?.dayKey)) {
+      fail(`${context}.dayKey`, `Hari "${day?.dayKey}" tidak valid atau duplikat.`);
     }
-    seenDays.add(day.dayKey);
-    if (!Array.isArray(day.subjects) || day.subjects.length === 0) {
+    if (day?.dayKey) seenDays.add(day.dayKey);
+    if (!Array.isArray(day?.subjects) || day.subjects.length === 0) {
       fail(`${context}.subjects`, 'Setiap hari harus memiliki setidaknya satu mata pelajaran.');
       return;
     }
     day.subjects.forEach((subject, subjectIndex) => {
-      requireText(subject.name, `${context}.subjects[${subjectIndex}].name`);
-      requireText(subject.time, `${context}.subjects[${subjectIndex}].time`);
+      requireText(subject?.name, `${context}.subjects[${subjectIndex}].name`);
+      requireText(subject?.time, `${context}.subjects[${subjectIndex}].time`);
     });
   });
   requiredDays.forEach(day => {
@@ -134,14 +152,16 @@ function validateGallery() {
   galleryItems.forEach((item, index) => {
     const context = `galleryItems[${index}]`;
     ['title', 'description', 'image', 'alt'].forEach(field =>
-      requireText(item[field], `${context}.${field}`),
+      requireText(item?.[field], `${context}.${field}`),
     );
-    if (typeof item.image !== 'string' || !item.image.startsWith('/images/gallery/')) {
+    if (typeof item?.image !== 'string' || !item.image.startsWith('/images/gallery/')) {
       fail(`${context}.image`, 'Path harus berada di /images/gallery/.');
       return;
     }
     const imagePath = path.resolve(PUBLIC_DIR, `.${item.image}`);
-    if (!imagePath.startsWith(`${PUBLIC_DIR}${path.sep}`) || !fs.existsSync(imagePath)) {
+    const relativePath = path.relative(PUBLIC_DIR, imagePath);
+    const isInsidePublic = relativePath !== '' && !relativePath.startsWith('..') && !path.isAbsolute(relativePath);
+    if (!isInsidePublic || !fs.existsSync(imagePath) || !fs.statSync(imagePath).isFile()) {
       fail(`${context}.image`, `File gambar "${item.image}" tidak ditemukan di public/.`);
     }
   });

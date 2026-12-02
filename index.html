@@ -5,6 +5,14 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta name="description" content="Cerita, pengurus, jadwal, dan papan kelas X RPL."/>
 <meta name="theme-color" content="#f2f0e5"/>
+<script>
+  try {
+    if (localStorage.getItem('theme_mode') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#121b17');
+    }
+  } catch {}
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231b2620'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23c9f36b'%3EXRPL%3C/text%3E%3C/svg%3E"/>
 <title>X RPL — Rekayasa Perangkat Lunak</title>
 <!-- Google Fonts: Plus Jakarta Sans & Fira Code -->
@@ -71,7 +79,7 @@
 <header class="site-header" id="navbar">
 <div class="hero-topbar">
 <a class="class-mark" href="#about" aria-label="Kembali ke beranda X RPL"><span class="class-mark__glyph">/&gt;</span><span>X RPL</span></a>
-<nav class="hero-nav" aria-label="Navigasi utama">
+<nav class="hero-nav" aria-label="Navigasi utama" id="mainNavigation">
 <a href="#tentang">Tentang</a>
 <a href="#struktur">Pengurus</a>
 <a href="#galeri">Dokumentasi</a>
@@ -80,6 +88,9 @@
 </nav>
 <div class="header-actions">
 <span class="hero-year" id="heroAcademicYear"></span>
+<button type="button" aria-label="Buka navigasi utama" aria-controls="mainNavigation" aria-expanded="false" class="header-menu-toggle" id="mobileNavToggle" title="Buka navigasi">
+<i class="ph ph-list" aria-hidden="true"></i>
+</button>
 <button type="button" aria-label="Ganti ke tema gelap" class="side-nav__theme" id="themeToggle" title="Ganti tema">
 <i class="ph ph-moon" id="themeIcon" aria-hidden="true"></i>
 </button>
@@ -91,8 +102,8 @@
 <!-- HERO SECTION -->
 <section class="hero-section relative overflow-hidden min-h-screen" id="about">
 <!-- Glow ambient background -->
-<div class="absolute -top-24 -left-24 w-80 h-80 bg-ocean-400/20 dark:bg-ocean-500/15 rounded-full blur-3xl pointer-events-none"></div>
-<div class="absolute top-1/2 -right-24 w-80 h-80 bg-ocean-600/15 dark:bg-ocean-400/10 rounded-full blur-3xl pointer-events-none"></div>
+<div aria-hidden="true" class="absolute -top-24 -left-24 w-80 h-80 bg-ocean-400/20 dark:bg-ocean-500/15 rounded-full blur-3xl pointer-events-none"></div>
+<div aria-hidden="true" class="absolute top-1/2 -right-24 w-80 h-80 bg-ocean-600/15 dark:bg-ocean-400/10 rounded-full blur-3xl pointer-events-none"></div>
 <div class="hero-layout">
 <!-- Text Content -->
 <div class="hero-copy" id="heroLeftCol">
@@ -126,7 +137,6 @@
 </div>
 <span class="console-sticker" aria-hidden="true">X<br/>RPL</span>
 </aside>
-</div>
 </div>
 </section>
 <section class="about-us-section depth-section" id="tentang" aria-labelledby="aboutUsTitle">
@@ -206,7 +216,7 @@ Kadang program langsung jalan, kadang harus duduk bareng buat mencari bug. Dua-d
 </div>
 </section>
 <!-- JADWAL MAPEL SECTION -->
-<section class="py-12 sm:py-16 bg-slate-100/60 dark:bg-ocean-950/40 relative depth-section" id="jadwal">
+<section class="py-12 sm:py-16 relative depth-section" id="jadwal">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <!-- Header -->
 <div class="text-center max-w-2xl mx-auto mb-8">
@@ -250,7 +260,7 @@ Kadang program langsung jalan, kadang harus duduk bareng buat mencari bug. Dua-d
 <!-- Input Nama -->
 <div>
 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5" for="userName">
-                  Nama / Samaran <span class="text-slate-400 font-normal lowercase">(kosongin = anonim)</span>
+                  Nama / Samaran <span class="text-slate-500 dark:text-slate-400 font-normal lowercase">(kosongin = anonim)</span>
 </label>
 <div class="relative">
 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -268,7 +278,7 @@ Kadang program langsung jalan, kadang harus duduk bareng buat mencari bug. Dua-d
 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
 <i class="ph ph-tag text-base" aria-hidden="true"></i>
 </span>
-<select class="rpl-field w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm" id="userCategory">
+<select class="rpl-field w-full appearance-none bg-none pl-9 pr-9 py-2.5 text-xs sm:text-sm" id="userCategory">
 <option value="Menfess">💌 Menfess Rahasia</option>
 <option value="Pesan">💬 Pesan &amp; Curhat Kelas</option>
 <option value="Kesan">⭐ Kesan / Motivasi Guru</option>
@@ -281,18 +291,18 @@ Kadang program langsung jalan, kadang harus duduk bareng buat mencari bug. Dua-d
 </div>
 <!-- Quick Emoji Tag Bar -->
 <div>
-<div class="flex items-center justify-between mb-1.5">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300" for="userMessage">
                   Isi Pesan / Menfess <span class="text-rose-500">*</span>
 </label>
 <!-- Quick reactions -->
 <div class="flex items-center gap-1 text-xs">
-<span class="text-[10px] text-slate-400 mr-1 hidden sm:inline">Tambah Reaksi:</span>
-<button class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="💀" type="button">💀</button>
-<button class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="🔥" type="button">🔥</button>
-<button class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="💻" type="button">💻</button>
-<button class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="☕" type="button">☕</button>
-<button class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="😭" type="button">😭</button>
+<span class="text-[10px] text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">Tambah Reaksi:</span>
+<button aria-label="Tambahkan emoji tengkorak" class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="💀" type="button">💀</button>
+<button aria-label="Tambahkan emoji api" class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="🔥" type="button">🔥</button>
+<button aria-label="Tambahkan emoji laptop" class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="💻" type="button">💻</button>
+<button aria-label="Tambahkan emoji kopi" class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="☕" type="button">☕</button>
+<button aria-label="Tambahkan emoji menangis" class="comment-reaction px-2 py-0.5 rounded hover:scale-110 transition" data-emoji="😭" type="button">😭</button>
 </div>
 </div>
 <textarea aria-describedby="messageHelp messageCount" class="rpl-field w-full p-3 text-xs sm:text-sm leading-relaxed" id="userMessage" maxlength="400" placeholder="Tulis pesanmu di sini..." required="" rows="3"></textarea>
@@ -302,7 +312,7 @@ Kadang program langsung jalan, kadang harus duduk bareng buat mencari bug. Dua-d
 </div>
 </div>
 <!-- Submit Button & Feedback -->
-<div class="flex items-center justify-between pt-1">
+<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
 <span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
 <i class="ph ph-cloud-check comment-accent" aria-hidden="true"></i> Tersimpan di Firebase
               </span>

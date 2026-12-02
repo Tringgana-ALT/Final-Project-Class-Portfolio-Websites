@@ -6,7 +6,8 @@ import { scheduleDays } from './data/classProfile.js';
 gsap.registerPlugin(ScrollTrigger);
 
 export function initializeInteractions() {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   // 1. Theme Toggle
   const themeToggle = document.getElementById('themeToggle');
@@ -17,16 +18,18 @@ export function initializeInteractions() {
       document.documentElement.classList.add('dark');
       themeIcon?.classList.replace('ph-moon', 'ph-sun');
       themeToggle?.setAttribute('aria-label', 'Ganti ke tema terang');
+      themeColorMeta?.setAttribute('content', '#121b17');
     } else {
       document.documentElement.classList.remove('dark');
       themeIcon?.classList.replace('ph-sun', 'ph-moon');
       themeToggle?.setAttribute('aria-label', 'Ganti ke tema gelap');
+      themeColorMeta?.setAttribute('content', '#f2f0e5');
     }
 
     try {
       localStorage.setItem('theme_mode', isDark ? 'dark' : 'light');
     } catch {
-      announce('Tema berubah, tetapi preferensi tema tidak dapat disimpan di browser ini.');
+      announce('Tema berubah, tetapi preferensi tema tidak dapat disimpan di browser ini.', 'warning');
     }
   }
 
@@ -34,12 +37,72 @@ export function initializeInteractions() {
     applyTheme(localStorage.getItem('theme_mode') === 'dark');
   } catch {
     applyTheme(false);
-    announce('Preferensi tema tidak dapat dibaca dari browser ini.');
+    announce('Preferensi tema tidak dapat dibaca dari browser ini.', 'warning');
   }
 
   themeToggle?.addEventListener('click', () => {
     applyTheme(!document.documentElement.classList.contains('dark'));
   });
+
+  const mobileNavToggle = document.getElementById('mobileNavToggle');
+  const mainNavigation = document.getElementById('mainNavigation');
+  const compactNavigation = window.matchMedia('(max-width: 1024px)');
+
+  if (mobileNavToggle && mainNavigation) {
+    const setMobileNavOpen = isOpen => {
+      const expanded = compactNavigation.matches && isOpen;
+      mainNavigation.classList.toggle('is-open', expanded);
+      mainNavigation.inert = compactNavigation.matches && !expanded;
+      mobileNavToggle.setAttribute('aria-expanded', String(expanded));
+      mobileNavToggle.setAttribute('aria-label', expanded ? 'Tutup navigasi utama' : 'Buka navigasi utama');
+      mobileNavToggle.title = expanded ? 'Tutup navigasi' : 'Buka navigasi';
+      mobileNavToggle.querySelector('i')?.classList.toggle('ph-list', !expanded);
+      mobileNavToggle.querySelector('i')?.classList.toggle('ph-x', expanded);
+    };
+
+    const syncNavigationMode = () => {
+      if (compactNavigation.matches) {
+        setMobileNavOpen(false);
+      } else {
+        mainNavigation.classList.remove('is-open');
+        mainNavigation.inert = false;
+        mobileNavToggle.setAttribute('aria-expanded', 'false');
+        mobileNavToggle.setAttribute('aria-label', 'Buka navigasi utama');
+        mobileNavToggle.title = 'Buka navigasi';
+        const toggleIcon = mobileNavToggle.querySelector('i');
+        toggleIcon?.classList.toggle('ph-list', true);
+        toggleIcon?.classList.toggle('ph-x', false);
+      }
+    };
+
+    syncNavigationMode();
+    mobileNavToggle.addEventListener('click', () => {
+      setMobileNavOpen(mobileNavToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    mainNavigation.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setMobileNavOpen(false));
+    });
+    document.addEventListener('click', event => {
+      if (
+        compactNavigation.matches &&
+        mobileNavToggle.getAttribute('aria-expanded') === 'true' &&
+        !document.getElementById('navbar')?.contains(event.target)
+      ) {
+        setMobileNavOpen(false);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (
+        event.key === 'Escape' &&
+        !activeOverlay &&
+        mobileNavToggle.getAttribute('aria-expanded') === 'true'
+      ) {
+        setMobileNavOpen(false);
+        mobileNavToggle.focus();
+      }
+    });
+    compactNavigation.addEventListener('change', syncNavigationMode);
+  }
 
   // 2. Right-Side Vertical Pill Navbar via ScrollTrigger
   const sideNavbar = document.getElementById('sideNavbar');
@@ -67,6 +130,7 @@ export function initializeInteractions() {
       start: 'top 65%',
       onEnter: () => sideNavbar.classList.remove('side-nav--hidden'),
       onLeaveBack: () => sideNavbar.classList.add('side-nav--hidden'),
+      onRefresh: self => sideNavbar.classList.toggle('side-nav--hidden', self.progress === 0),
     });
   }
 
@@ -77,6 +141,9 @@ export function initializeInteractions() {
       end: 'bottom 45%',
       onEnter: () => setActiveNavItem(section.id),
       onEnterBack: () => setActiveNavItem(section.id),
+      onRefresh: self => {
+        if (self.isActive) setActiveNavItem(section.id);
+      },
     });
   });
 
@@ -182,8 +249,10 @@ export function initializeInteractions() {
     const advisorNode = organizationBoard?.querySelector('#strukturAdvisorContainer .org-chart__node');
     const advisorConnector = organizationBoard?.querySelector('#strukturAdvisorContainer + .org-chart__connector');
     const coreGrid = organizationBoard?.querySelector('#strukturCoreGrid');
+    const coordinatorsConnector = organizationBoard?.querySelector('#strukturCoordinatorsConnector');
+    const coordinatorGrid = organizationBoard?.querySelector('#strukturCoordinatorGrid');
 
-    if (organizationBoard && (advisorNode || coreGrid?.children.length)) {
+    if (organizationBoard && (advisorNode || coreGrid?.children.length || coordinatorGrid?.children.length)) {
       const organizationTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: organizationBoard,
@@ -199,15 +268,17 @@ export function initializeInteractions() {
           scale: 0.96,
           duration: 0.48,
           ease: 'power3.out',
+          clearProps: 'transform,opacity',
         });
       }
 
-      if (advisorConnector) {
+      if (advisorConnector && !advisorConnector.hidden) {
         organizationTimeline.from(advisorConnector, {
           scaleY: 0,
           transformOrigin: 'top center',
           duration: 0.24,
           ease: 'power1.out',
+          clearProps: 'transform',
         });
       }
 
@@ -218,6 +289,7 @@ export function initializeInteractions() {
             transformOrigin: 'top center',
             duration: 0.24,
             ease: 'power1.out',
+            clearProps: 'transform',
           });
           return;
         }
@@ -230,18 +302,72 @@ export function initializeInteractions() {
             duration: 0.42,
             stagger: 0.12,
             ease: 'power3.out',
+            clearProps: 'transform,opacity',
           });
         }
       });
+
+      if (coordinatorsConnector && !coordinatorsConnector.hidden) {
+        organizationTimeline.from(coordinatorsConnector, {
+          scaleY: 0,
+          transformOrigin: 'top center',
+          duration: 0.24,
+          ease: 'power1.out',
+          clearProps: 'transform',
+        });
+      }
+
+      if (coordinatorGrid && !coordinatorGrid.hidden) {
+        const coordinatorNodes = coordinatorGrid.querySelectorAll('.org-chart__node');
+        if (coordinatorNodes.length > 0) {
+          organizationTimeline.from(coordinatorNodes, {
+            y: 18,
+            opacity: 0,
+            scale: 0.97,
+            duration: 0.42,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+      }
     }
   });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  document.fonts?.ready?.then(() => ScrollTrigger.refresh());
 
   // 4. GSAP Overlay Helpers (Bottom-to-Top Depth Enter & Exit)
   let activeOverlay = null;
   let activeTrigger = null;
+  const backgroundRegions = [
+    document.getElementById('sideNavbar'),
+    document.getElementById('navbar'),
+    document.querySelector('main'),
+    document.querySelector('footer'),
+  ].filter(Boolean);
+
+  function setBackgroundInert(isInert) {
+    backgroundRegions.forEach(region => {
+      region.inert = isInert;
+    });
+  }
+
+  function resetOverlayImmediately(overlayEl) {
+    if (!overlayEl) return;
+    const backdrop = overlayEl.querySelector('.depth-overlay__backdrop');
+    const panel = overlayEl.querySelector('.depth-overlay__panel');
+    gsap.killTweensOf([backdrop, panel]);
+    overlayEl.classList.remove('is-open');
+    overlayEl.setAttribute('aria-hidden', 'true');
+  }
 
   function openOverlay(overlayEl, triggerEl) {
     if (!overlayEl) return;
+
+    if (activeOverlay && activeOverlay !== overlayEl) {
+      resetOverlayImmediately(activeOverlay);
+    }
 
     const backdrop = overlayEl.querySelector('.depth-overlay__backdrop');
     const panel = overlayEl.querySelector('.depth-overlay__panel');
@@ -253,8 +379,9 @@ export function initializeInteractions() {
     overlayEl.classList.add('is-open');
     overlayEl.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    setBackgroundInert(true);
 
-    if (prefersReducedMotion) {
+    if (reducedMotionQuery.matches) {
       gsap.set(backdrop, { opacity: 1 });
       gsap.set(panel, { opacity: 1, y: 0, scale: 1 });
     } else {
@@ -281,17 +408,19 @@ export function initializeInteractions() {
     const finishClose = () => {
       overlayEl.classList.remove('is-open');
       overlayEl.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
       if (activeOverlay === overlayEl) {
         activeOverlay = null;
+        document.body.style.overflow = '';
+        setBackgroundInert(false);
+        const triggerToFocus = activeTrigger;
+        activeTrigger = null;
+        if (triggerToFocus?.isConnected && typeof triggerToFocus.focus === 'function') {
+          triggerToFocus.focus();
+        }
       }
-      if (activeTrigger && typeof activeTrigger.focus === 'function') {
-        activeTrigger.focus();
-      }
-      activeTrigger = null;
     };
 
-    if (prefersReducedMotion) {
+    if (reducedMotionQuery.matches) {
       finishClose();
     } else {
       gsap.to(backdrop, { opacity: 0, duration: 0.28, ease: 'power2.in' });
@@ -435,13 +564,27 @@ export function initializeInteractions() {
   document.querySelectorAll('[data-emoji]').forEach(button => {
     button.addEventListener('click', () => {
       const textarea = document.getElementById('userMessage');
-      if (!textarea) return;
-      const addition = ` ${button.dataset.emoji} `;
-      if (textarea.value.length + addition.length > textarea.maxLength) {
-        announce('Pesan sudah mencapai batas 400 karakter.');
+      const emoji = button.dataset.emoji;
+      if (!textarea || !emoji) return;
+
+      const maxLength = textarea.maxLength > 0 ? textarea.maxLength : 400;
+      const start = Number.isInteger(textarea.selectionStart) ? textarea.selectionStart : textarea.value.length;
+      const end = Number.isInteger(textarea.selectionEnd) ? textarea.selectionEnd : textarea.value.length;
+      const before = textarea.value.slice(0, start);
+      const after = textarea.value.slice(end);
+      const leadingSpace = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+      const trailingSpace = after.length === 0 || !/^\s/.test(after) ? ' ' : '';
+      const insertion = `${leadingSpace}${emoji}${trailingSpace}`;
+      const nextValue = `${before}${insertion}${after}`;
+
+      if (nextValue.length > maxLength) {
+        announce(`Pesan sudah mencapai batas ${maxLength} karakter.`, 'warning');
         return;
       }
-      textarea.value += addition;
+
+      textarea.value = nextValue;
+      const nextCursor = start + insertion.length;
+      textarea.setSelectionRange(nextCursor, nextCursor);
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
       textarea.focus();
     });
