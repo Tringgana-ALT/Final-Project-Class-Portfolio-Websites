@@ -62,7 +62,26 @@ export const leadership = {
   coordinators: [],
 };
 
-export const galleryItems = [];
+export const galleryItems = [
+  {
+    title: 'KBM Inggris',
+    description: 'Suasana belajar Bahasa Inggris bersama di kelas.',
+    image: '/images/gallery/KBM Inggris.png',
+    alt: 'Dokumentasi kegiatan belajar Bahasa Inggris di kelas',
+  },
+  {
+    title: 'Buka Bersama',
+    description: 'Momen kebersamaan kelas saat acara buka bersama.',
+    image: '/images/gallery/Buka Bersama.png',
+    alt: 'Siswa kelas berkumpul dalam acara buka bersama',
+  },
+  {
+    title: 'Buka Bersama',
+    description: 'Keseruan dan kebersamaan dalam acara buka bersama kelas.',
+    image: '/images/gallery/Buka Bersama 2.png',
+    alt: 'Dokumentasi lain acara buka bersama kelas',
+  },
+];
 
 export const scheduleDays = [
   {

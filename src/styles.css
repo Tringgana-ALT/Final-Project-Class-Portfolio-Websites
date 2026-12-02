@@ -35,6 +35,11 @@
 .dark .comment-accent {
   color: var(--rpl-color-accent);
 }
+.comment-avatar,
+.footer-brand-icon {
+  background: var(--rpl-color-terminal);
+  color: var(--rpl-color-accent);
+}
 .tech-grid-pattern {
   background-size: 32px 32px;
   background-image: linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),

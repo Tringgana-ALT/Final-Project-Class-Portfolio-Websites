@@ -282,7 +282,7 @@ function renderComments(comments, container, countElement, viewState = 'ready') 
     identity.className = 'flex items-center gap-2 min-w-0';
 
     const avatar = document.createElement('div');
-    avatar.className = 'w-7 h-7 rounded-lg bg-gradient-to-tr from-ocean-600 to-ocean-400 text-white font-bold text-xs flex items-center justify-center shrink-0';
+    avatar.className = 'comment-avatar w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0';
     avatar.textContent = firstGlyph.toUpperCase();
 
     const name = document.createElement('span');
